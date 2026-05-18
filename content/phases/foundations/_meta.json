@@ -1,0 +1,9 @@
+{
+  "slug": "foundations",
+  "order": 0,
+  "title": "Foundations",
+  "subtitle": "Python Foundations — 0 dan kuchli boshlang'ichgacha",
+  "weeksCount": 12,
+  "estimatedHours": 252,
+  "weekOrder": ["week-01"]
+}

@@ -1,0 +1,569 @@
+---
+phase: foundations
+phaseOrder: 0
+week: 1
+day: 6
+order: 6
+slug: money-manager
+title: "Mini-loyiha: Money Manager CLI"
+goal: "Hafta davomida o'rgangan barcha narsalarni birlashtirib bir butun dastur yozish"
+durationMinutes: 180
+topics: [project, cli, functions, validation, readme]
+prerequisites: [senior-pythonic]
+tasks:
+  bronze: []
+  silver: []
+  gold: []
+quizCount: 0
+---
+
+# Week 1 · Day 6 — Mini-Loyiha: Hisob-Kitob CLI
+
+> **Bugungi maqsad:** Hafta davomida o'rgangan barcha narsalarni birlashtirib **bir butun dastur** yozish
+> **Vaqt:** 3 soat (1.5 soat asosiy, 1.5 soat bonus)
+> **Talab qilinadi:** Day 1-5 yakunlangan
+
+---
+
+## 1. Loyiha — Money Manager CLI
+
+CLI dastur — kunlik xarajat va daromadlarni hisoblab beruvchi.
+
+### 1.1. Imkoniyatlar (MVP — Minimum Viable Product)
+
+- Daromad qo'shish
+- Xarajat qo'shish
+- Joriy balansni ko'rish
+- Statistika: jami daromad, jami xarajat, balans
+- Yordam (help)
+- Chiqish
+
+### 1.2. Chiqishi (mockup)
+
+```
+==========================================
+   Money Manager CLI v1.0
+==========================================
+
+Asosiy menyu:
+  1. Daromad qo'shish
+  2. Xarajat qo'shish
+  3. Statistika
+  4. Yordam
+  5. Chiqish
+
+Tanlov: 1
+
+Daromad miqdori (so'm): 5000000
+Tasdiqlandi! Yangi daromad qo'shildi.
+
+Joriy balans: 5,000,000 so'm
+
+------------------------------------------
+
+Tanlov: 2
+
+Xarajat miqdori (so'm): 1200000
+Xarajat turi: Ovqat
+Tasdiqlandi!
+
+Joriy balans: 3,800,000 so'm
+
+------------------------------------------
+
+Tanlov: 3
+
+=== STATISTIKA ===
+Jami daromad: 5,000,000 so'm
+Jami xarajat: 1,200,000 so'm
+Balans: 3,800,000 so'm
+Xarajatlar soni: 1
+Daromadlar soni: 1
+
+Tanlov: 5
+Xayr!
+```
+
+---
+
+## 2. Reja — Senior darajada loyihaga yondashish
+
+Code yozishni boshlamasdan oldin, **rejani** yozamiz. Bu Senior'lik belgisi.
+
+### 2.1. Function'larni rejalashtirish
+
+Qanday function'lar kerak? Har biri nima qaytaradi?
+
+```
+1. ko'rsat_menu()                   → None (faqat chiqaradi)
+2. so'ra_son(matn)                  → float (foydalanuvchidan son so'raydi)
+3. qo'sh_daromad(miqdor, jami)      → yangi jami (float)
+4. qo'sh_xarajat(miqdor, jami)      → yangi jami (float)
+5. format_pul(qiymat)               → str (1234567 → "1,234,567")
+6. ko'rsat_statistika(...)          → None
+7. asosiy_loop()                    → None (dasturning asosiy oqimi)
+```
+
+### 2.2. Ma'lumotlarni qanday saqlaymiz?
+
+Hozir biz hali list/dict (W3-4) o'rganmadik. Shu sababli **oddiy o'zgaruvchilar bilan**:
+
+```python
+jami_daromad = 0.0
+jami_xarajat = 0.0
+daromad_soni = 0
+xarajat_soni = 0
+```
+
+Keyingi haftalarda bu list va dict bilan yaxshilanadi.
+
+### 2.3. Edge case'lar
+
+Hozirdan o'ylab qo'yaylik:
+- Manfiy son kiritilsa?
+- Harf kiritilsa son o'rniga? (W8 da `try/except` bilan hal qilamiz, hozir crash bo'lsa ham mayli)
+- Balansdan ko'p xarajat kiritsa?
+- Foydalanuvchi `5` o'rniga `5.0` yoki `5,000` kiritsa?
+
+---
+
+## 3. Implementatsiya — qadam-baqadam
+
+### Step 1: Function'larni alohida yozish
+
+`money_manager.py` faylga:
+
+```python
+"""Money Manager CLI - oddiy versiyasi."""
+
+
+def ko'rsat_sarlavha():
+    """Sarlavha chiqaradi."""
+    print()
+    print("=" * 42)
+    print("   Money Manager CLI v1.0")
+    print("=" * 42)
+
+
+def ko'rsat_menu():
+    """Asosiy menyu chiqaradi."""
+    print()
+    print("Asosiy menyu:")
+    print("  1. Daromad qo'shish")
+    print("  2. Xarajat qo'shish")
+    print("  3. Statistika")
+    print("  4. Yordam")
+    print("  5. Chiqish")
+
+
+def format_pul(qiymat):
+    """Sonni o'qish oson formatga aylantiradi.
+    
+    Misol: 1234567 → "1,234,567"
+    """
+    return f"{qiymat:,.0f}"
+
+
+def ko'rsat_balans(balans):
+    """Joriy balansni chiqaradi."""
+    print()
+    print(f"Joriy balans: {format_pul(balans)} so'm")
+
+
+def so'ra_pul(matn):
+    """Foydalanuvchidan musbat son so'raydi."""
+    qiymat = float(input(matn))
+    if qiymat < 0:
+        print("Xato: manfiy son qabul qilinmaydi")
+        return 0.0
+    return qiymat
+
+
+def qo'sh_daromad(jami_daromad, daromad_soni):
+    """Daromad qo'shish jarayoni.
+    
+    Returns:
+        (yangi_jami, yangi_son) tuple
+    """
+    miqdor = so'ra_pul("Daromad miqdori (so'm): ")
+    if miqdor == 0:
+        return jami_daromad, daromad_soni
+    
+    yangi_jami = jami_daromad + miqdor
+    yangi_son = daromad_soni + 1
+    print("Tasdiqlandi! Yangi daromad qo'shildi.")
+    return yangi_jami, yangi_son
+
+
+def qo'sh_xarajat(jami_xarajat, xarajat_soni):
+    """Xarajat qo'shish jarayoni."""
+    miqdor = so'ra_pul("Xarajat miqdori (so'm): ")
+    if miqdor == 0:
+        return jami_xarajat, xarajat_soni
+    
+    yangi_jami = jami_xarajat + miqdor
+    yangi_son = xarajat_soni + 1
+    print("Tasdiqlandi!")
+    return yangi_jami, yangi_son
+
+
+def ko'rsat_statistika(jami_daromad, jami_xarajat, daromad_soni, xarajat_soni):
+    """Hisobot chiqaradi."""
+    balans = jami_daromad - jami_xarajat
+    
+    print()
+    print("=== STATISTIKA ===")
+    print(f"Jami daromad: {format_pul(jami_daromad)} so'm")
+    print(f"Jami xarajat: {format_pul(jami_xarajat)} so'm")
+    print(f"Balans: {format_pul(balans)} so'm")
+    print(f"Daromadlar soni: {daromad_soni}")
+    print(f"Xarajatlar soni: {xarajat_soni}")
+    
+    if balans < 0:
+        print()
+        print("Diqqat: balansingiz manfiy!")
+
+
+def ko'rsat_yordam():
+    """Yordam matnini chiqaradi."""
+    print()
+    print("=== YORDAM ===")
+    print("1 - Daromad qo'shish (musbat son kiriting)")
+    print("2 - Xarajat qo'shish (musbat son kiriting)")
+    print("3 - Statistika ko'rish")
+    print("4 - Bu yordam")
+    print("5 - Dasturdan chiqish")
+    print()
+    print("Eslatma: barcha summalar so'mda")
+```
+
+### Step 2: Asosiy loop
+
+```python
+def asosiy_loop():
+    """Asosiy interaktiv loop."""
+    # State
+    jami_daromad = 0.0
+    jami_xarajat = 0.0
+    daromad_soni = 0
+    xarajat_soni = 0
+    
+    ko'rsat_sarlavha()
+    
+    while True:
+        ko'rsat_menu()
+        tanlov = input("\nTanlov: ").strip()
+        
+        if tanlov == "1":
+            jami_daromad, daromad_soni = qo'sh_daromad(jami_daromad, daromad_soni)
+            balans = jami_daromad - jami_xarajat
+            ko'rsat_balans(balans)
+        
+        elif tanlov == "2":
+            jami_xarajat, xarajat_soni = qo'sh_xarajat(jami_xarajat, xarajat_soni)
+            balans = jami_daromad - jami_xarajat
+            ko'rsat_balans(balans)
+        
+        elif tanlov == "3":
+            ko'rsat_statistika(jami_daromad, jami_xarajat, daromad_soni, xarajat_soni)
+        
+        elif tanlov == "4":
+            ko'rsat_yordam()
+        
+        elif tanlov == "5":
+            print("\nXayr!")
+            break
+        
+        else:
+            print(f"Noma'lum tanlov: {tanlov}")
+
+
+# Dastur kirish nuqtasi
+if __name__ == "__main__":
+    asosiy_loop()
+```
+
+**`if __name__ == "__main__":`** — bu nima?
+
+Python fayllar ikki holatda ishlatilishi mumkin:
+1. To'g'ridan-to'g'ri `python money_manager.py` bilan
+2. Boshqa faylga `import money_manager` qilinib
+
+`if __name__ == "__main__":` — faqat birinchi holatda ishlaydi. Bu Pythonic standart. W11 da chuqurroq.
+
+### Step 3: Run qilish
+
+```bash
+$ uv run python money_manager.py
+```
+
+---
+
+## 4. Bonus — kengaytirish (1.5 soat)
+
+Yuqoridagi MVP ishlasa, quyidagilarni qo'sh:
+
+### Bonus 1: Validatsiya kuchaytirish
+
+`try/except` hali yo'q, lekin "noto'g'ri input" muammosini hozir hal qilish mumkin:
+
+```python
+def is_son(matn):
+    """Matn songa aylantirilishi mumkinmi?"""
+    if matn == "":
+        return False
+    # Faqat raqamlar va 1 ta nuqta
+    nuqtalar = 0
+    for harf in matn:
+        if harf == ".":
+            nuqtalar += 1
+            if nuqtalar > 1:
+                return False
+        elif not (harf in "0123456789"):
+            return False
+    return True
+
+
+def so'ra_pul(matn):
+    """Foydalanuvchidan musbat son so'raydi (xato bo'lsa qayta so'raydi)."""
+    while True:
+        kiritish = input(matn).strip()
+        if not is_son(kiritish):
+            print("Xato: faqat son kiriting")
+            continue
+        
+        qiymat = float(kiritish)
+        if qiymat < 0:
+            print("Xato: manfiy son qabul qilinmaydi")
+            continue
+        
+        return qiymat
+```
+
+### Bonus 2: Statistikani kengaytirish
+
+```python
+def ko'rsat_statistika_kengaytirilgan(jami_daromad, jami_xarajat, daromad_soni, xarajat_soni):
+    balans = jami_daromad - jami_xarajat
+    
+    # O'rtacha
+    o'rt_daromad = jami_daromad / daromad_soni if daromad_soni > 0 else 0
+    o'rt_xarajat = jami_xarajat / xarajat_soni if xarajat_soni > 0 else 0
+    
+    # Daromad/xarajat foiz
+    if jami_daromad > 0:
+        xarajat_foiz = (jami_xarajat / jami_daromad) * 100
+    else:
+        xarajat_foiz = 0
+    
+    print()
+    print("=== KENGAYTIRILGAN STATISTIKA ===")
+    print(f"Jami daromad: {format_pul(jami_daromad)} so'm  ({daromad_soni} marta)")
+    print(f"Jami xarajat: {format_pul(jami_xarajat)} so'm  ({xarajat_soni} marta)")
+    print(f"O'rtacha daromad: {format_pul(o'rt_daromad)} so'm")
+    print(f"O'rtacha xarajat: {format_pul(o'rt_xarajat)} so'm")
+    print(f"Xarajat / Daromad: {xarajat_foiz:.1f}%")
+    print(f"Balans: {format_pul(balans)} so'm")
+    
+    # Maslahatlar
+    print()
+    if xarajat_foiz > 90:
+        print("Diqqat: xarajatlaringiz daromadning 90%dan oshmoqda!")
+    elif xarajat_foiz > 70:
+        print("Maslahat: xarajatlarni 70%dan past saqlashga harakat qiling")
+    elif xarajat_foiz < 30 and jami_daromad > 0:
+        print("Yaxshi: 70%dan ko'pini tejayapsiz!")
+```
+
+### Bonus 3: ASCII bar chart
+
+```python
+def ko'rsat_bar(jami_daromad, jami_xarajat):
+    """Daromad va xarajatni visual ko'rsatadi."""
+    print()
+    print("=== VIZUAL ===")
+    
+    eng_katta = max(jami_daromad, jami_xarajat)
+    if eng_katta == 0:
+        print("Hali ma'lumot yo'q")
+        return
+    
+    bar_uzunlik = 40
+    daromad_bar = int((jami_daromad / eng_katta) * bar_uzunlik)
+    xarajat_bar = int((jami_xarajat / eng_katta) * bar_uzunlik)
+    
+    print(f"Daromad: {'█' * daromad_bar:<{bar_uzunlik}}  {format_pul(jami_daromad)}")
+    print(f"Xarajat: {'█' * xarajat_bar:<{bar_uzunlik}}  {format_pul(jami_xarajat)}")
+```
+
+Chiqishi:
+
+```
+=== VIZUAL ===
+Daromad: ████████████████████████████████████████  5,000,000
+Xarajat: █████████                                 1,200,000
+```
+
+### Bonus 4: "Yangi sessiya" — reset
+
+Menyuga "6. Reset" qo'sh:
+
+```python
+elif tanlov == "6":
+    tasdiq = input("Hammasini o'chirish? (ha/yo'q): ").strip().lower()
+    if tasdiq == "ha":
+        jami_daromad = 0.0
+        jami_xarajat = 0.0
+        daromad_soni = 0
+        xarajat_soni = 0
+        print("Tozalandi!")
+```
+
+---
+
+## 5. Test — qo'lda
+
+Run qilib quyidagilarni sina:
+
+**Test 1 — Asosiy oqim:**
+1. Run qil
+2. `1` → 1000000 → balans 1000000 ko'rinsin
+3. `1` → 500000 → balans 1500000 ko'rinsin
+4. `2` → 200000 → balans 1300000 ko'rinsin
+5. `3` → statistika chiqsin
+6. `5` → chiqsin
+
+**Test 2 — Edge case'lar:**
+- `1` → `-100` (manfiy son) — xato chiqsinmi?
+- `1` → `abc` (harf) — crash bo'ladi? `try/except`siz hozir crash. Mayli.
+- `3` → hech qachon daromad qo'shmasdan — statistika to'g'ri ko'rinsinmi?
+- `9` — noma'lum tanlov, xato chiqsin
+
+**Test 3 — Bonus'lar:**
+- Bar chart to'g'ri ko'rsatilyaptimi?
+- O'rtacha hisob to'g'ri (bo'lish 0 ga emas)?
+
+---
+
+## 6. README yozish
+
+`README.md` faylda dastur haqida ma'lumot:
+
+```markdown
+# Money Manager CLI
+
+Kunlik daromad va xarajatlarni hisoblab boruvchi CLI dastur.
+
+## Ishga tushirish
+
+```bash
+python money_manager.py
+```
+
+## Imkoniyatlar
+
+- Daromad va xarajat qo'shish
+- Joriy balansni ko'rish
+- Statistika (jami, o'rtacha, foiz)
+- ASCII bar chart
+
+## Texnologiyalar
+
+- Python 3.13
+- Standart kutubxonalar (tashqi paketsiz)
+
+## Cheklovlar
+
+- Ma'lumotlar saqlanmaydi (faqat hozirgi sessiya)
+- Faqat 1 valyuta (so'm)
+- Kategoriya yo'q
+
+## Kelajakdagi rejalar
+
+- Faylga saqlash (W7 — file I/O)
+- Bir nechta kategoriya (W4 — dict)
+- Grafiklar (kelajak)
+```
+
+---
+
+## 7. Refleksiya (15 daqiqa)
+
+1. Eng qiyin qism: ...
+2. Yangi narsa o'rgandim: ...
+3. Hafta davomida bilim qancha o'zgardi: ...
+4. Day 7 ga tayyorman: Ha / Yo'q
+
+---
+
+## 8. Self-review — Senior darajada
+
+Loyihangni qayta o'qib, o'zingni baholang:
+
+| Mezon | Ha | Yo'q |
+|-------|----|----|
+| Har function'da docstring bor | | |
+| Function'lar 1 narsa qiladi | | |
+| Variable nomlari aniq (`x`, `tmp` yo'q) | | |
+| PEP 8 ga rioya qilingan | | |
+| Guard clause ishlatilgan | | |
+| `if __name__ == "__main__":` bor | | |
+| README yozilgan | | |
+| Format funksiyasi alohida (DRY) | | |
+
+Agar 6+ "Ha" — yaxshi ish! 4-5 — yaxshi, lekin keyingi haftada e'tibor bering. 3 va kam — Day 5 ni qayta o'qing.
+
+---
+
+## 9. Commit va GitHub'ga yuklash
+
+```bash
+git add week-01/day-06/
+git commit -m "feat(w1d6): Money Manager CLI mini-project"
+git push
+```
+
+Public repo bo'lsa, README'ni GitHub'da ko'rib ko'r — chiroyli chiqsa, portfolio uchun yaroqli.
+
+---
+
+## 10. Principal lens — bu loyiha keyingi haftalarda
+
+Bu MVP. Keyingi haftalarda quyidagi yo'nalishlarda kengaytiriladi:
+
+**W3 (list/dict):**
+- Har xarajatni alohida saqlash (faqat jami emas)
+- `[{'turi': 'Ovqat', 'miqdori': 1200000, 'sana': '...'}]`
+
+**W7 (file I/O):**
+- JSON faylga saqlash, dastur qayta ochilganda yuklash
+
+**W8 (try/except):**
+- Robust input handling
+
+**W9-10 (OOP):**
+- `class MoneyManager:` — barcha state class ichida
+
+**W14 (typing):**
+- Type hint'lar har function'da
+
+**W22 (FastAPI):**
+- REST API qilib o'rab chiqarish
+
+**W26 (Backend + Frontend):**
+- React UI bilan integratsiya
+
+Bu — **bitta kichik loyiha 6 oy davomida professional dasturga aylanadi**. Bu real engineering.
+
+---
+
+## 11. Day 6 yakuni
+
+- [ ] MVP ishlaydi
+- [ ] Bonus'lardan kamida 1 tasini qildim
+- [ ] README yozildi
+- [ ] GitHub'ga push qilindi
+- [ ] Self-review 5+ ball
+- [ ] Refleksiya yozildi
+
+**Ertaga (Day 7):** Konsolidatsiya — quiz, mock interview, refleksiya, keyingi haftaga tayyorgarlik.

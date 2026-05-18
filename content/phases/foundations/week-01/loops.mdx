@@ -1,0 +1,709 @@
+---
+phase: foundations
+phaseOrder: 0
+week: 1
+day: 3
+order: 3
+slug: loops
+title: "Loop'lar: for va while"
+goal: "Bir narsani ko'p marta takrorlash — loop bilan ishlash"
+durationMinutes: 180
+topics: [for, while, break, continue, enumerate]
+prerequisites: [conditions]
+tasks:
+  bronze: [B1, B2, B3, B4, B5, B6]
+  silver: [S1, S2, S3]
+  gold: [G1, G2]
+quizCount: 5
+---
+
+# Week 1 · Day 3 — Loop'lar: `for` va `while`
+
+> **Bugungi maqsad:** Bir narsani ko'p marta takrorlash — loop bilan ishlash
+> **Vaqt:** 3 soat
+> **Talab qilinadi:** Day 1-2 yakunlangan
+
+---
+
+## 1. Bugun nima o'rganamiz
+
+1. `for` loop — ketma-ketlik bo'yicha o'tish
+2. `range()` funksiyasi — son ketma-ketligi yaratish
+3. `while` loop — shart bajarilguncha takrorlash
+4. `break` va `continue` — loop'ni boshqarish
+5. `else` blok loop'da (faqat Python'da bor)
+6. `enumerate()` — element va indeksni birga olish
+7. Nested loop — loop ichida loop
+8. Cheksiz loop'lardan ehtiyot bo'lish
+
+---
+
+## 2. Nazariya — Loop nima?
+
+Loop = takrorlash. "Bu kodni 100 marta ishlatib chiq" yoki "Bu list'dagi har element bilan biror ish qil" deyishning usuli.
+
+**Loop'siz:**
+```python
+print("Salom")
+print("Salom")
+print("Salom")
+print("Salom")
+print("Salom")
+```
+
+**Loop bilan:**
+```python
+for i in range(5):
+    print("Salom")
+```
+
+### 2.1. `for` loop — eng ko'p ishlatiladigan
+
+Python'da `for` har doim **biror narsa ustidan** ishlaydi (string, list, range, va h.k. — bularni "iterable" deymiz).
+
+**Eng oddiy:**
+
+```python
+for harf in "salom":
+    print(harf)
+# s
+# a
+# l
+# o
+# m
+```
+
+`for <o'zgaruvchi> in <iterable>:` — har iteratsiyada `harf` "salom" ning navbatdagi belgisi bo'ladi.
+
+### 2.2. `range()` — son ketma-ketligi
+
+Aniq miqdor marta takrorlash uchun:
+
+```python
+for i in range(5):
+    print(i)
+# 0
+# 1
+# 2
+# 3
+# 4
+```
+
+**Diqqat:** `range(5)` → 0, 1, 2, 3, **4**. 5 emas! Python (va boshqa ko'p tillar) **yarim ochiq oraliq** ishlatadi: `[0, 5)`.
+
+`range()` 3 xil shaklda:
+
+```python
+range(5)          # 0, 1, 2, 3, 4
+range(2, 8)       # 2, 3, 4, 5, 6, 7
+range(0, 10, 2)   # 0, 2, 4, 6, 8 (qadam 2)
+range(10, 0, -1)  # 10, 9, 8, 7, 6, 5, 4, 3, 2, 1 (teskari)
+```
+
+Format: `range(start, stop, step)`.
+
+**Vizual:**
+
+```
+range(2, 10, 2):
+   start              stop
+     ↓                 ↓
+  ┌──┴──┬──┬──┬──┬──┬──┴──┐
+  │  2  │  3 │  4 │  5 │  6 │  7 │  8 │  9 │
+  └─────┴──┴──┴──┴──┴──┴──┴──┴─────┘
+   ◯           ◯           ◯           ◯
+   ✓ kiradi    ✓ kiradi    ✓ kiradi    ✓ kiradi
+   stop (10) — KIRMAYDI
+```
+
+### 2.3. `while` loop — shart bilan
+
+`while` "shart `True` ekan, davom etaver" deydi.
+
+```python
+soni = 0
+
+while soni < 5:
+    print(soni)
+    soni = soni + 1     # yoki soni += 1
+# 0, 1, 2, 3, 4
+```
+
+**Vizual oqim:**
+
+```
+   ┌──────────────────┐
+   │   soni = 0       │
+   └────────┬─────────┘
+            ▼
+   ┌─────────────────┐
+   │  soni < 5 ?     │◄──────┐
+   └────────┬────────┘       │
+            │                │
+       True │     False      │
+            │      │         │
+            ▼      ▼         │
+     print(soni)  Tugadi     │
+     soni += 1               │
+            │                │
+            └────────────────┘
+```
+
+**Diqqat — cheksiz loop:**
+
+```python
+soni = 0
+
+while soni < 5:
+    print(soni)
+    # soni += 1 unutilgan! → cheksiz loop, dastur muzlab qoladi
+```
+
+`Ctrl+C` bosib to'xtatasan. Har doim `while` ichida shartni o'zgartirishni unutma.
+
+### 2.4. `for` qachon, `while` qachon?
+
+| Vaziyat | Tanlov |
+|---------|--------|
+| Aniq miqdor marta (10, list uzunligi, h.k.) | `for` |
+| Ketma-ketlik ustida ishlash (string, list) | `for` |
+| Shart bajarilguncha (user input, server javobi) | `while` |
+| Cheksiz tsikl (server) | `while True` + `break` |
+
+**Misol — `while`siz ishlamaydigan:**
+
+```python
+parol = ""
+
+while parol != "secret":
+    parol = input("Parol: ")
+print("Kirildi")
+```
+
+Foydalanuvchi to'g'ri parolni kiritmaguncha so'raydi.
+
+### 2.5. `break` — loop'dan chiqish
+
+```python
+for i in range(100):
+    if i == 5:
+        break          # loop to'xtaydi
+    print(i)
+# 0, 1, 2, 3, 4
+```
+
+### 2.6. `continue` — keyingisiga o'tish
+
+```python
+for i in range(10):
+    if i % 2 == 0:     # juft son
+        continue       # qolgan kodni o'tkazib yubor
+    print(i)
+# 1, 3, 5, 7, 9 — faqat toqlar
+```
+
+**Vizual:**
+
+```
+   for i in range(10):
+        │
+        ├──► i juftmi? ──► HA ──► continue (boshiga qaytadi)
+        │       │
+        │       NOQ
+        ▼
+   print(i)
+        │
+        └──► keyingi iteratsiya
+```
+
+### 2.7. `for...else` — Python'ning sirli sintaksisi
+
+Boshqa tillarda kam uchraydi. Loop **break'siz tugasa** else ishlaydi:
+
+```python
+for n in range(2, 10):
+    if n == 5:
+        print("5 topildi")
+        break
+else:
+    print("5 topilmadi")     # bu chiqmaydi (chunki break bo'ldi)
+
+
+for n in range(2, 5):
+    if n == 100:
+        break
+else:
+    print("100 topilmadi")   # bu chiqadi (break bo'lmadi)
+```
+
+**Foydasi:** "Qidiruv qilib topmadim" patterni:
+
+```python
+for raqam in [12, 45, 67, 89]:
+    if raqam == 50:
+        print("Topildi!")
+        break
+else:
+    print("50 yo'q")
+```
+
+### 2.8. `enumerate()` — indeks va qiymat birga
+
+Tez-tez kerak: list element + uning pozitsiyasini birga olish.
+
+**Yomon (Pythonic emas):**
+
+```python
+mevalar = ["olma", "banan", "uzum"]
+
+i = 0
+for meva in mevalar:
+    print(f"{i}: {meva}")
+    i += 1
+```
+
+**Pythonic:**
+
+```python
+for i, meva in enumerate(mevalar):
+    print(f"{i}: {meva}")
+# 0: olma
+# 1: banan
+# 2: uzum
+```
+
+`enumerate(start=1)` — 1 dan boshlash:
+
+```python
+for i, meva in enumerate(mevalar, start=1):
+    print(f"{i}-meva: {meva}")
+# 1-meva: olma
+# 2-meva: banan
+# 3-meva: uzum
+```
+
+### 2.9. Nested loop — loop ichida loop
+
+```python
+for i in range(3):
+    for j in range(3):
+        print(f"({i},{j})", end=" ")
+    print()       # qator tashlash
+# (0,0) (0,1) (0,2) 
+# (1,0) (1,1) (1,2) 
+# (2,0) (2,1) (2,2) 
+```
+
+**Ko'paytirish jadval misoli:**
+
+```python
+for i in range(1, 6):
+    for j in range(1, 6):
+        natija = i * j
+        print(f"{natija:4}", end=" ")    # 4 belgi joy bilan
+    print()
+#    1    2    3    4    5 
+#    2    4    6    8   10 
+#    3    6    9   12   15 
+#    4    8   12   16   20 
+#    5   10   15   20   25 
+```
+
+**Diqqat:** Nested loop **sekin**. `range(1000)` × `range(1000)` = 1 mln iteratsiya. Productionda ehtiyot bo'l (Phase 1.5 da Big-O o'rganamiz).
+
+### 2.10. `while True` + `break` — pattern
+
+```python
+while True:
+    buyruq = input("Buyruq (chiqish uchun 'q'): ")
+    
+    if buyruq == "q":
+        break
+    
+    print(f"Bajarildi: {buyruq}")
+
+print("Dastur tugadi")
+```
+
+Server, CLI tool'larda standart pattern.
+
+---
+
+## 3. Visual: Loop ichki oqimi
+
+```
+   for i in range(3):
+       print(i)
+       
+   ────── Ichida sodir bo'lyapti ──────
+   
+   1. range(3) → iterator yaratiladi
+   2. iterator.next() → 0 ⇒ i = 0
+   3. print(0)
+   4. iterator.next() → 1 ⇒ i = 1
+   5. print(1)
+   6. iterator.next() → 2 ⇒ i = 2
+   7. print(2)
+   8. iterator.next() → StopIteration ⇒ tugaydi
+```
+
+W4 da iterator'larni chuqurroq ko'ramiz.
+
+---
+
+## 4. Code-along (30 daqiqa)
+
+```python
+# 1. for + range
+>>> for i in range(5):
+...     print(i)
+0
+1
+2
+3
+4
+
+# 2. for + string
+>>> for harf in "Python":
+...     print(harf)
+P
+y
+t
+h
+o
+n
+
+# 3. while
+>>> n = 1
+>>> while n < 100:
+...     n = n * 2
+>>> print(n)
+128
+
+# 4. break
+>>> for i in range(10):
+...     if i == 3:
+...         break
+...     print(i)
+0
+1
+2
+
+# 5. continue
+>>> for i in range(5):
+...     if i == 2:
+...         continue
+...     print(i)
+0
+1
+3
+4
+
+# 6. enumerate
+>>> for i, harf in enumerate("ABC"):
+...     print(i, harf)
+0 A
+1 B
+2 C
+
+# 7. for-else
+>>> for n in [1, 2, 3]:
+...     if n == 5:
+...         break
+... else:
+...     print("5 yo'q")
+5 yo'q
+```
+
+---
+
+## 5. Amaliyot tasklar (1.5 soat)
+
+### 🥉 Bronze (1 soat)
+
+**B1.** 1 dan 10 gacha sonlarni chiqar.
+
+**B2.** 1 dan 100 gacha sonlar yig'indisini hisobla (formula bilan emas — loop bilan!). Tekshirish: javob `5050`.
+
+**B3.** 1 dan 10 gacha har bir son uchun uning kvadratini chiqar.
+```
+1² = 1
+2² = 4
+3² = 9
+...
+10² = 100
+```
+
+**B4.** Foydalanuvchi `5` raqamini kiritmaguncha so'rashda davom et:
+
+```
+Raqam: 3
+Yana urinib ko'r
+Raqam: 7
+Yana urinib ko'r
+Raqam: 5
+To'g'ri javob!
+```
+
+**B5.** 1 dan 20 gacha sonlardan **faqat juftlarini** chiqar (`continue` ishlat).
+
+**B6. FizzBuzz** — klassik interview savol. 1 dan 30 gacha:
+- 3 ga bo'linsa — `Fizz`
+- 5 ga bo'linsa — `Buzz`
+- 3 ham, 5 ham ga bo'linsa — `FizzBuzz`
+- Qolgan hollarda — son
+
+```
+1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+...
+```
+
+### 🥈 Silver (30 daqiqa)
+
+**S1. Tub son tekshirish.**
+
+Foydalanuvchidan son so'ra. U tub sonmi yoki yo'q — aniqla.
+
+Tub son = faqat 1 va o'ziga bo'linadi (2, 3, 5, 7, 11, 13, ...).
+
+```python
+# Algoritm:
+# 1. n < 2 bo'lsa — tub son emas
+# 2. n = 2 — tub son
+# 3. 2 dan n-1 gacha sonlarda bo'lib ko'r
+# 4. Bo'linsa — tub son emas
+# 5. Hech qaysi biriga bo'linmasa — tub son
+```
+
+**Optimallashtirish:** `range(2, n)` o'rniga `range(2, int(n**0.5) + 1)` — chunki tubni topish uchun `√n` gacha tekshirish kifoya. Sabab — `n = a * b` bo'lsa, `a` yoki `b` har doim `√n`'dan kichik.
+
+**S2. Foiz bilan kredit hisobi.**
+
+100000 so'm boshlang'ich qarz. Har oy 5% foiz qo'shiladi. Nechta oydan keyin qarz 1 mln so'mdan oshadi?
+
+```python
+qarz = 100000
+oy = 0
+
+# while loop yoz
+# Har iteratsiyada qarz 1.05 ga ko'paytir
+# 1000000 oshganda to'xta
+# Natija: nechanchi oyda oshdi
+```
+
+**S3. Mukammal sonlar.**
+
+Mukammal son = barcha bo'luvchilari yig'indisi o'ziga teng (o'zidan boshqa). Misol: 6 = 1+2+3. 28 = 1+2+4+7+14.
+
+1 dan 1000 gacha mukammal sonlarni top.
+
+### 🥇 Gold (30 daqiqa)
+
+**G1. Mini-loyiha: Multiplication table generator.**
+
+Foydalanuvchidan son so'ra (masalan, 7). 1×7 dan 12×7 gacha jadval chiqar:
+
+```
+Son: 7
+
+  1 × 7 =   7
+  2 × 7 =  14
+  3 × 7 =  21
+  4 × 7 =  28
+  5 × 7 =  35
+  6 × 7 =  42
+  7 × 7 =  49
+  8 × 7 =  56
+  9 × 7 =  63
+ 10 × 7 =  70
+ 11 × 7 =  77
+ 12 × 7 =  84
+```
+
+**Bonus:** Foydalanuvchi `0` kiritmaguncha qayta-qayta so'ra (`while True` + `break`).
+
+**G2. Number guessing game.**
+
+Dastur 1 dan 100 gacha tasodifiy son tanlaydi. Foydalanuvchi taxmin qiladi.
+
+```python
+import random
+maxfiy = random.randint(1, 100)
+
+# Foydalanuvchidan son so'ra
+# Agar katta bo'lsa — "Kichikroq"
+# Agar kichik bo'lsa — "Kattaroq"
+# To'g'ri topganda — "Tabriklayman! N urinishda topdingiz"
+# Maksimum 7 urinish
+```
+
+---
+
+## 6. Refleksiya (15 daqiqa)
+
+1. `for` va `while` ni qanday holatda tanlashni bilaman: Ha / Yo'q
+2. `break` va `continue` farqi: ...
+3. Eng qiyin task: ...
+4. `for-else` patterni qiziq tuyuldi: Ha / Yo'q
+5. Day 4 ga tayyorman: Ha / Yo'q
+
+---
+
+## 7. Quiz (10 daqiqa)
+
+**Q1.** `range(2, 10, 3)` qaysi sonlarni chiqaradi?
+
+**Q2.** Quyidagi kod nima chiqaradi?
+```python
+for i in range(3):
+    for j in range(2):
+        print(i, j)
+```
+
+**Q3.** Bu kod nechta marta `print` chaqiradi?
+```python
+n = 100
+while n > 1:
+    print(n)
+    n = n // 2
+```
+
+**Q4.** Bu kod nima qiladi va xato bormi?
+```python
+for i in range(10):
+    if i % 2 == 0:
+        print(i)
+    else:
+        continue
+        print("Toq")
+```
+
+**Q5.** `for-else` qachon `else` blokini ishlatadi?
+
+<details>
+<summary>Javoblar</summary>
+
+**A1.** `2, 5, 8`. start=2, step=3, stop=10 (kirmaydi).
+
+**A2.** 
+```
+0 0
+0 1
+1 0
+1 1
+2 0
+2 1
+```
+Tashqi loop 3 marta, har birida ichki 2 marta = 6 marta.
+
+**A3.** 7 marta. 100 → 50 → 25 → 12 → 6 → 3 → 1 (1 da to'xtaydi, chunki shart `>1`).
+
+**A4.** Xato yo'q, lekin **`print("Toq")` hech qachon ishlamaydi**. `continue` keyingi iteratsiyaga sakraydi, qolgan kod ishlamaydi. "Dead code".
+
+**A5.** Loop `break` bilan to'xtatilmasa, normal tugasa — `else` ishlaydi. Agar `break` bilan chiqilsa — `else` o'tkazib yuboriladi.
+
+</details>
+
+---
+
+## 8. Senior darajada nazar
+
+### 8.1. Loop performance
+
+```python
+# Yomon — O(n²)
+n = 1000
+ko'paytma = 0
+for i in range(n):
+    for j in range(n):
+        ko'paytma += 1
+# 1,000,000 iteratsiya
+
+# Yaxshi — O(n)
+ko'paytma = n * n
+```
+
+W17-20 da Big-O ni o'rganamiz. Hozir: **nested loop'lardan ehtiyot bo'l**.
+
+### 8.2. Pythonic — comprehension'larga ko'prik
+
+Bu kod:
+```python
+kvadratlar = []
+for i in range(10):
+    kvadratlar.append(i ** 2)
+```
+
+Pythonic versiyasi (W3 da o'rganamiz):
+```python
+kvadratlar = [i ** 2 for i in range(10)]
+```
+
+Bir xil natija, lekin tezroq (~2×) va o'qish oson.
+
+### 8.3. Iterator protocol
+
+`for` aslida `iter()` va `next()` chaqiradi:
+
+```python
+mevalar = ["olma", "banan"]
+
+# Bu ikkisi bir xil:
+for m in mevalar:
+    print(m)
+
+# Va:
+iterator = iter(mevalar)
+while True:
+    try:
+        m = next(iterator)
+        print(m)
+    except StopIteration:
+        break
+```
+
+Buni hozir tushunmasak ham — W4 da generator'larni o'rganganda bu juda foydali.
+
+---
+
+## 9. Anti-pattern'lar
+
+| Yomon | Yaxshi |
+|-------|--------|
+| `i = 0; while i < len(lst): ... i += 1` | `for item in lst:` |
+| `i = 0; for x in lst: ... i += 1` | `for i, x in enumerate(lst):` |
+| Manual flag bilan break | `for-else` patterni |
+| Cheksiz loop chiqish strategiyasiz | Har doim aniq `break` shart |
+| Nested loop 3+ daraja | Function'larga ajratish (Day 5) |
+
+---
+
+## 10. Day 3 yakuni
+
+- [ ] `for` va `while` farqini bilaman
+- [ ] `range(start, stop, step)` ishlatishni bilaman
+- [ ] `break`, `continue`, `for-else` aniq
+- [ ] `enumerate()` Pythonic ekanini bilaman
+- [ ] FizzBuzz yozdim
+- [ ] Number guessing game ishlaydi
+- [ ] Quiz 8+ ball
+
+**Ertaga (Day 4):** Function asoslari — kodingni qayta ishlatish.
+
+---
+
+## 11. Commit
+
+```bash
+git add week-01/day-03/
+git commit -m "feat(w1d3): for/while loops, break/continue, enumerate"
+```

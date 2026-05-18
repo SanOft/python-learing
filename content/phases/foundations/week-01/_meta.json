@@ -1,0 +1,17 @@
+{
+  "phase": "foundations",
+  "week": 1,
+  "title": "Foundations — Asoslar",
+  "subtitle": "Type'lar, Variable'lar, Condition'lar, Loop'lar, Function'lar",
+  "goal": "0 → boshlang'ich Python kodi yoza olish",
+  "durationHours": 21,
+  "lessonOrder": [
+    "types-and-variables",
+    "conditions",
+    "loops",
+    "functions",
+    "senior-pythonic",
+    "money-manager",
+    "consolidation"
+  ]
+}

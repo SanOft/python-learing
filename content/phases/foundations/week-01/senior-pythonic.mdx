@@ -1,0 +1,879 @@
+---
+phase: foundations
+phaseOrder: 0
+week: 1
+day: 5
+order: 5
+slug: senior-pythonic
+title: "Senior darajada: Clean Code, Performance, Internals"
+goal: "Day 1-4 da o'rganganlaringga Senior darajadagi tafakkur qo'shish"
+durationMinutes: 180
+topics: [pep8, refactor, performance, dis, breakpoint, pythonic]
+prerequisites: [functions]
+tasks:
+  bronze: [B1, B2, B3]
+  silver: [S1, S2, S3]
+  gold: [G1]
+quizCount: 5
+---
+
+# Week 1 · Day 5 — Senior Darajada: Clean Code, Performance, Internals
+
+> **Bugungi maqsad:** Day 1-4 da o'rganganlaringga **Senior darajadagi tafakkur** qo'shish
+> **Vaqt:** 3 soat
+> **Talab qilinadi:** Day 1-4 yakunlangan, kod yozish qulay
+
+---
+
+## 1. Bugun nima o'rganamiz
+
+Bugun — boshqacha kun. Yangi sintaksis yo'q. Eski narsalarni **chuqurroq** ko'ramiz.
+
+1. PEP 8 — Python kod uslubining rasmiy qoidalari
+2. Kod o'qish — siniq kod topib to'g'irlash
+3. Performance — qaysi yondashuv tezroq va NIMA UCHUN
+4. CPython ichi — sintaksis ortida nima sodir bo'ladi (`dis` bilan tanishish)
+5. Debugging — `print` o'rniga `breakpoint()`
+6. Pythonic idiom'lar — boshqa til foydalanuvchilari ko'ra ololmaydigan
+
+---
+
+## 2. PEP 8 — Python kod uslubi
+
+PEP = Python Enhancement Proposal. PEP 8 — Python jamoasi tomonidan qabul qilingan **standart kod uslubi**.
+
+### 2.1. Indent
+
+- **4 ta bo'sh joy**. Tab emas.
+- Operator atrofida bo'sh joy: `x = 5`, NOT `x=5`
+- Vergulda bo'sh joy: `f(a, b, c)`, NOT `f(a,b,c)`
+
+### 2.2. Qator uzunligi
+
+- **79 belgi**dan oshmasin (klassik)
+- **100 belgi** — zamonaviy ko'pchilik loyihalarda
+
+### 2.3. Naming
+
+| Element | Uslub | Misol |
+|---------|-------|-------|
+| Variable | `snake_case` | `user_name`, `total_price` |
+| Function | `snake_case` | `calculate_tax`, `is_valid` |
+| Class (W9) | `PascalCase` | `User`, `OrderProcessor` |
+| Constant | `UPPER_SNAKE_CASE` | `MAX_USERS`, `PI` |
+| Private (W9) | `_underscore` | `_internal_var` |
+| "Mangle" (W9) | `__double` | `__private_attr` |
+
+### 2.4. Bo'sh qatorlar
+
+- Function'lar orasida: **2 ta** bo'sh qator
+- Class methodlar orasida (W9): **1 ta** bo'sh qator
+- Mantiqiy bloklar orasida: **1 ta** bo'sh qator
+
+```python
+def function_one():
+    line1
+    line2
+
+
+def function_two():        # 2 bo'sh qator yuqorida
+    line1
+    
+    line2                   # mantiqiy ajratish
+```
+
+### 2.5. Tirnoqlar
+
+- Bittasini tanla — `"` yoki `'` — va doim ishlatuv
+- Docstring uchun `"""..."""` (3 ta)
+
+### 2.6. `ruff` formater (kelajakda)
+
+W14 da `ruff` o'rganamiz — u avtomatik PEP 8 ga moslab kodingni format qiladi. Hozir qo'lda yozasan, ko'nikma ortishi uchun.
+
+---
+
+## 3. Kod o'qish — siniq kodni topish
+
+Bu **Senior'lik testi** — yomon kod ko'rsatilganda nima xato ekanini tushuntirish.
+
+### 3.1. Test 1
+
+```python
+def calc(x,y):
+    if x>y:
+       return x
+    else :
+        return y
+
+print( calc( 5,10) )
+```
+
+**Topilgan muammolar:**
+1. `x,y` — vergul keyin bo'sh joy yo'q (PEP 8)
+2. `x>y` — operator atrofida bo'sh joy yo'q (`x > y`)
+3. Indent buzilgan (3 va 4 bo'sh joy aralash)
+4. `else :` — qoldiruvchi bo'sh joy
+5. `calc( 5,10)` — qavs atrofidagi bo'sh joy noto'g'ri
+6. Function nomi `calc` — tushunarsiz. `maks` yoki `kattaroq` bo'lishi kerak
+7. Docstring yo'q
+8. Type hint yo'q (W14 da)
+9. `else` keraksiz — guard clause yaxshiroq
+
+**Tozalangan versiya:**
+
+```python
+def kattaroq(x, y):
+    """Ikki sondan kattasini qaytaradi."""
+    if x > y:
+        return x
+    return y
+
+
+print(kattaroq(5, 10))
+```
+
+### 3.2. Test 2 — mantiqiy xato
+
+```python
+def yosh_kategoriya(yosh):
+    if yosh < 13:
+        return "Bola"
+    if yosh < 18:
+        return "O'smir"
+    if yosh < 60:
+        return "Voyaga yetgan"
+    if yosh < 13:                  # ← shubhali
+        return "Yosh"
+    return "Keksa"
+```
+
+**Muammo:** 4-shart hech qachon bajarilmaydi (dead code). Yuqoridagi shartlardan birortasi True bo'lib o'tib bo'lgan.
+
+### 3.3. Test 3 — performance
+
+```python
+# Versiya A
+natija = ""
+for i in range(10000):
+    natija = natija + str(i)
+
+# Versiya B
+parchalar = []
+for i in range(10000):
+    parchalar.append(str(i))
+natija = "".join(parchalar)
+```
+
+**Versiya B ~10× tezroq.** Sabab — Day 5 ning keyingi qismida.
+
+---
+
+## 4. Performance — qaysi tezroq?
+
+### 4.1. `%timeit` — REPL'da o'lchash
+
+```python
+$ uv run ipython
+
+>>> %timeit sum(range(10000))
+85.3 µs ± 1.2 µs per loop (mean ± std. dev. of 7 runs, 10,000 loops each)
+
+>>> %timeit total = 0
+>>> for i in range(10000): total += i
+1.45 ms ± 23 µs per loop
+```
+
+`sum(range(10000))` ~17× tezroq. Sabab — `sum` Python C kodida yozilgan, manual loop — Python bytecode.
+
+### 4.2. String concatenation
+
+```python
+# YOMON — O(n²)
+>>> %%timeit
+... s = ""
+... for i in range(10000):
+...     s = s + str(i)
+... 
+40.2 ms per loop
+
+# YAXSHI — O(n)
+>>> %%timeit
+... parts = []
+... for i in range(10000):
+...     parts.append(str(i))
+... result = "".join(parts)
+... 
+2.1 ms per loop
+```
+
+**Sabab:** Python'da string immutable (o'zgarmas). `s + str(i)` — har safar yangi string yaratiladi va eskisini ko'chiradi. 10000 iteratsiyada — yarim mln operatsiya.
+
+### 4.3. `in` ni list'da emas, set'da ishlat (kelajak uchun)
+
+```python
+katta_ro'yxat = list(range(1_000_000))
+katta_set = set(range(1_000_000))
+
+>>> %timeit 999_999 in katta_ro'yxat
+10.5 ms
+>>> %timeit 999_999 in katta_set
+50.2 ns       # 200,000× tezroq!
+```
+
+List'da `in` — O(n) (har elementni tekshiradi). Set'da `in` — O(1) (hash). W5 da chuqurroq.
+
+---
+
+## 5. CPython ichi — bytecode bilan tanishuv
+
+Python kodi to'g'ridan-to'g'ri ishlamaydi. Avval **bytecode**ga aylanadi, keyin Python virtual machine bytecode'ni bajaradi.
+
+```python
+>>> import dis
+>>> def add(a, b):
+...     return a + b
+... 
+>>> dis.dis(add)
+  1           RESUME                   0
+
+  2           LOAD_FAST                0 (a)
+              LOAD_FAST                1 (b)
+              BINARY_OP                0 (+)
+              RETURN_VALUE
+```
+
+Har qator — bitta bytecode instruction. Python VM ularni ketma-ket ishlatadi.
+
+**Bu bilim nima beradi?** Performance debug. Bir xil ishni 2 xil yozsang, qaysi biri tezroq — bytecode'lardan ayta olasan.
+
+```python
+>>> def f1(): return sum([1, 2, 3])
+>>> def f2(): return 1 + 2 + 3
+
+>>> dis.dis(f1)
+  1           RESUME                   0
+              LOAD_GLOBAL              1 (NULL + sum)
+              BUILD_LIST               0
+              LOAD_CONST               1 ((1, 2, 3))
+              LIST_EXTEND              1
+              CALL                     1
+              RETURN_VALUE
+
+>>> dis.dis(f2)
+  1           RESUME                   0
+              RETURN_CONST             1 (6)         ← compile vaqtida hisoblangan!
+```
+
+`f2` — `1 + 2 + 3` Python kompilyatsiyasi vaqtida `6` ga aylantiriladi (constant folding). `f1` — har chaqiruvda list yaratib, `sum` chaqiriladi.
+
+**Diqqat:** `dis` — debug uchun. Production'da bytecode optimallashtirishga vaqt sarflamang. Avval `cProfile` bilan bottleneck top, keyin `dis`.
+
+---
+
+## 6. Debugging — `print` o'rniga `breakpoint()`
+
+Hammamiz `print` bilan debug qilamiz. Bu yomon emas, lekin yaxshiroq usul bor:
+
+```python
+def kalkulyator(a, b, amal):
+    if amal == "+":
+        natija = a + b
+    elif amal == "-":
+        natija = a - b
+    else:
+        breakpoint()      # ← bu yerda dastur to'xtaydi, interaktiv shell ochiladi
+        natija = None
+    return natija
+
+kalkulyator(5, 3, "?")
+```
+
+`breakpoint()` chaqirilgan zahoti `pdb` (Python Debugger) ochiladi:
+
+```
+(Pdb) p a            # variable qiymatini ko'r
+5
+(Pdb) p b
+3
+(Pdb) p amal
+'?'
+(Pdb) n              # keyingi qatorga o'tish (next)
+(Pdb) c              # davom etish (continue)
+(Pdb) q              # chiqish (quit)
+```
+
+**`pdb` asosiy buyruqlar:**
+
+| Buyruq | Ma'no |
+|--------|-------|
+| `p <var>` | variable chiqarish |
+| `n` | next — keyingi qator |
+| `s` | step — function ichiga kirish |
+| `c` | continue — davom etish |
+| `l` | list — atrofdagi kodni ko'rish |
+| `b 25` | breakpoint — 25-qatorga to'xtash |
+| `q` | quit — chiqish |
+| `h` | help |
+
+VS Code'da grafik debugger ham bor — `F5` bilan ishga tushadi. Lekin `breakpoint()` har joyda ishlaydi (server'da, container'da).
+
+---
+
+## 7. Pythonic idiom'lar
+
+### 7.1. Multiple assignment
+
+```python
+# Eski stil
+a = 1
+b = 2
+c = 3
+
+# Pythonic
+a, b, c = 1, 2, 3
+```
+
+### 7.2. Swap (o'rin almashtirish)
+
+```python
+# Eski stil
+temp = a
+a = b
+b = temp
+
+# Pythonic
+a, b = b, a
+```
+
+### 7.3. f-string
+
+```python
+# Eski (Python 2 va 3 oldingilari)
+name = "Sanjar"
+print("Salom, " + name + "!")
+print("Salom, %s!" % name)
+print("Salom, {}!".format(name))
+
+# Pythonic (Python 3.6+)
+print(f"Salom, {name}!")
+```
+
+### 7.4. Truthy tekshirish
+
+```python
+# Eski
+if len(lst) > 0:
+    ...
+if name != "":
+    ...
+if x is not None and x != 0:
+    ...
+
+# Pythonic
+if lst:
+    ...
+if name:
+    ...
+if x:
+    ...
+```
+
+### 7.5. `in` operator
+
+```python
+# Eski
+if x == "a" or x == "b" or x == "c":
+    ...
+
+# Pythonic
+if x in ("a", "b", "c"):
+    ...
+```
+
+### 7.6. Zanjir taqqoslash
+
+```python
+# Eski
+if 0 < x and x < 100:
+    ...
+
+# Pythonic
+if 0 < x < 100:
+    ...
+```
+
+### 7.7. Conditional expression (ternary)
+
+```python
+# Eski
+if x > 0:
+    sign = "positive"
+else:
+    sign = "negative"
+
+# Pythonic
+sign = "positive" if x > 0 else "negative"
+```
+
+### 7.8. `enumerate` — Day 3 da ko'rdik
+
+```python
+# Eski
+i = 0
+for item in items:
+    print(i, item)
+    i += 1
+
+# Pythonic
+for i, item in enumerate(items):
+    print(i, item)
+```
+
+### 7.9. Default qiymat — `or`
+
+```python
+# Eski
+if name:
+    display_name = name
+else:
+    display_name = "Mehmon"
+
+# Pythonic (lekin ehtiyot — 0 va "" ham falsy!)
+display_name = name or "Mehmon"
+```
+
+---
+
+## 8. Pythonic refactor
+
+Birinchi versiya (yangi boshlovchi):
+
+```python
+def topfizz(n):
+    natija = ""
+    for i in range(1,n+1):
+        if i%3==0 and i%5==0:
+            natija = natija + "FizzBuzz\n"
+        else:
+            if i%3==0:
+                natija = natija + "Fizz\n"
+            else:
+                if i%5==0:
+                    natija = natija + "Buzz\n"
+                else:
+                    natija = natija + str(i)+"\n"
+    print(natija)
+```
+
+Pythonic refactor — qadam-baqadam:
+
+**Qadam 1:** Indent, bo'sh joy, naming
+```python
+def fizzbuzz(n):
+    natija = ""
+    for i in range(1, n + 1):
+        if i % 3 == 0 and i % 5 == 0:
+            natija = natija + "FizzBuzz\n"
+        else:
+            if i % 3 == 0:
+                natija = natija + "Fizz\n"
+            else:
+                if i % 5 == 0:
+                    natija = natija + "Buzz\n"
+                else:
+                    natija = natija + str(i) + "\n"
+    print(natija)
+```
+
+**Qadam 2:** `elif` bilan flatten qil
+```python
+def fizzbuzz(n):
+    natija = ""
+    for i in range(1, n + 1):
+        if i % 3 == 0 and i % 5 == 0:
+            natija += "FizzBuzz\n"
+        elif i % 3 == 0:
+            natija += "Fizz\n"
+        elif i % 5 == 0:
+            natija += "Buzz\n"
+        else:
+            natija += str(i) + "\n"
+    print(natija)
+```
+
+**Qadam 3:** String concatenation muammo — `list` + `join`
+```python
+def fizzbuzz(n):
+    parchalar = []
+    for i in range(1, n + 1):
+        if i % 15 == 0:                  # 15 = 3*5 ga bo'linadi
+            parchalar.append("FizzBuzz")
+        elif i % 3 == 0:
+            parchalar.append("Fizz")
+        elif i % 5 == 0:
+            parchalar.append("Buzz")
+        else:
+            parchalar.append(str(i))
+    print("\n".join(parchalar))
+```
+
+**Qadam 4:** Function bitta narsa qilsin — chiqarish emas, qaytarish
+```python
+def fizzbuzz(n):
+    """FizzBuzz qatorlarini qaytaradi (list sifatida)."""
+    parchalar = []
+    for i in range(1, n + 1):
+        if i % 15 == 0:
+            parchalar.append("FizzBuzz")
+        elif i % 3 == 0:
+            parchalar.append("Fizz")
+        elif i % 5 == 0:
+            parchalar.append("Buzz")
+        else:
+            parchalar.append(str(i))
+    return parchalar
+
+
+# Foydalanish
+for qator in fizzbuzz(15):
+    print(qator)
+```
+
+**Qadam 5 (Pythonic ustasi):** List comprehension (W3 da o'rganamiz)
+```python
+def fizzbuzz_value(i):
+    if i % 15 == 0: return "FizzBuzz"
+    if i % 3 == 0: return "Fizz"
+    if i % 5 == 0: return "Buzz"
+    return str(i)
+
+
+def fizzbuzz(n):
+    return [fizzbuzz_value(i) for i in range(1, n + 1)]
+```
+
+Birinchi va oxirgi versiyalarni taqqoslang — bu Senior darajadagi farq.
+
+---
+
+## 9. Amaliyot — refactor (1.5 soat)
+
+### 🥉 Bronze
+
+**B1.** Quyidagi kod ishlaydi, lekin yomon yozilgan. Pythonic versiyaga aylantir:
+
+```python
+def calc(x,y,z):
+    if x>0:
+       if y>0:
+          if z>0:
+             ans=x+y+z
+             return ans
+          else:
+             return -1
+       else:
+          return -1
+    else:
+       return -1
+
+print(  calc( 5 , 10,15 )    )
+```
+
+**B2.** Quyidagi kod **muammoli** — topib to'g'irla:
+
+```python
+def parol_tekshir(parol):
+    """Parol kuchli yoki yo'q"""
+    if len(parol) >= 8 == True:
+        return True
+    else:
+        return False
+
+print(parol_tekshir("abc"))     # False
+print(parol_tekshir("abc12345")) # True
+```
+
+**B3.** Pythonic'ga aylantir:
+
+```python
+def joy_topish(ro'yxat, qidiruv):
+    i = 0
+    topildi = False
+    while i < len(ro'yxat):
+        if ro'yxat[i] == qidiruv:
+            topildi = True
+            break
+        i = i + 1
+    
+    if topildi == True:
+        return i
+    else:
+        return -1
+```
+
+### 🥈 Silver
+
+**S1.** Day 4 G1 (BMI hisobot) — Pythonic refactor. Quyidagilarni hisobga ol:
+- f-string ishlat
+- Guard clause
+- `dict` bilan toifa→maslahat mapping (`dict` haqida W4 da, lekin oddiy ishlatishni hozir sina):
+  ```python
+  toifa_maslahat = {
+      "Yetishmovchilik": "Ko'proq ovqatlaning",
+      "Normal": "Saqlang",
+      "Ortiqcha vazn": "Sport bilan shug'ullaning",
+      "Semizlik": "Shifokorga boring",
+  }
+  maslahat = toifa_maslahat[toifa]
+  ```
+
+**S2.** Performance o'lchov. 1 dan 10000 gacha sonlar yig'indisini 3 xil yo'l bilan hisobla:
+
+```python
+import time
+
+def variant_1(n):
+    """for loop bilan"""
+    natija = 0
+    for i in range(1, n+1):
+        natija += i
+    return natija
+
+def variant_2(n):
+    """sum() bilan"""
+    return sum(range(1, n+1))
+
+def variant_3(n):
+    """Matematik formula bilan: n*(n+1)/2"""
+    return n * (n + 1) // 2
+
+# Har birini vaqt o'lchab tekshir
+for nom, f in [("for", variant_1), ("sum", variant_2), ("formula", variant_3)]:
+    boshlash = time.perf_counter()
+    natija = f(10000)
+    tugash = time.perf_counter()
+    print(f"{nom}: {natija} (vaqt: {(tugash-boshlash)*1000:.3f} ms)")
+```
+
+`time.perf_counter()` — yuqori aniqlikdagi vaqt o'lchov. `time.time()` o'rniga ishlat (Day 5 senior bilim).
+
+**S3.** `dis` bilan eksperiment:
+
+```python
+import dis
+
+def f1(n):
+    return n + n + n
+
+def f2(n):
+    return n * 3
+
+dis.dis(f1)
+print("---")
+dis.dis(f2)
+```
+
+Qaysi biri **kompilatsiya vaqtida optimizatsiyalanadi**? Yozma izoh.
+
+### 🥇 Gold
+
+**G1. Real-world refactor.**
+
+Quyida real kodga o'xshash — yomon Python. Senior darajada qayta yoz:
+
+```python
+# todo CLI dasturchasi
+import sys
+
+list1 = []
+
+def add(x):
+    list1.append(x)
+    print("qoshildi")
+
+def remove(x):
+    i = 0
+    found = -1
+    while i < len(list1):
+        if list1[i] == x:
+            found = i
+        i = i + 1
+    if found != -1:
+        del list1[found]
+        print("ochirildi")
+    else:
+        print("topilmadi")
+
+def show():
+    i = 0
+    while i < len(list1):
+        print(str(i+1) + ". " + list1[i])
+        i = i + 1
+
+def help():
+    print("add <task> : qoshish")
+    print("remove <task> : ochirish")
+    print("show : korsatish")
+    print("quit : chiqish")
+
+while True:
+    cmd = input("> ")
+    if cmd == "quit":
+        break
+    elif cmd == "show":
+        show()
+    elif cmd == "help":
+        help()
+    elif cmd.startswith("add "):
+        add(cmd[4:])
+    elif cmd.startswith("remove "):
+        remove(cmd[7:])
+    else:
+        print("nomalum")
+```
+
+**Talablar:**
+- Function naming Pythonic
+- Guard clause
+- Docstring har function'ga
+- Global o'zgaruvchini argument bilan boshqar
+- f-string
+- `index()` yoki `in` operator ishlat (W3 da chuqurroq, lekin hozir bilim bor)
+- Sharhlar — qaerda nima qilyapsan
+
+---
+
+## 10. Refleksiya
+
+1. PEP 8 ga rioya qilishni ko'nikma qilaman: Ha / Yo'q
+2. `breakpoint()` ishlatishni bilaman: Ha / Yo'q
+3. String concatenation muammosini tushunaman: Ha / Yo'q
+4. `dis` bilan ko'rgan narsa qiziq: Ha / Yo'q
+5. Pythonic idiomlar ro'yxati ichida 5 tasini eslayman: Ha / Yo'q
+
+---
+
+## 11. Quiz
+
+**Q1.** Quyidagi 2 ta kod natijasi bir xil. Qaysi biri yaxshiroq va NIMA UCHUN?
+
+```python
+# A
+if x is None:
+    return "yo'q"
+else:
+    return x
+
+# B
+return "yo'q" if x is None else x
+
+# C
+return x or "yo'q"
+```
+
+**Q2.** Qaysi tezroq?
+```python
+# A
+result = ""
+for i in range(1000):
+    result += str(i)
+
+# B
+result = "".join(str(i) for i in range(1000))
+```
+
+**Q3.** Bu kod nimani Pythonic qiladi?
+```python
+# Eski
+for i in range(len(items)):
+    print(i, items[i])
+
+# Yangi
+for i, item in enumerate(items):
+    print(i, item)
+```
+
+**Q4.** `dis` nima va qachon ishlataman?
+
+**Q5.** `breakpoint()` va `print()` debug usul sifatida — qaysi biri yaxshi va qachon?
+
+<details>
+<summary>Javoblar</summary>
+
+**A1.** A va B — funktsional bir xil. C — **xato bo'lishi mumkin**: agar `x = 0` yoki `x = ""`, ham "yo'q" qaytaradi. C faqat `None` aniq qaytsa to'g'ri. Eng yaxshi — B (qisqa va aniq). C — faqat None/truthy aniq farq qilmaganda.
+
+**A2.** B (~10× tezroq). Sabab: string immutable, `+=` har safar yangi string yaratadi (O(n²)). `join` — bir marta ko'paytirib bo'sh joy ajratadi (O(n)).
+
+**A3.** 
+- O'qish oson — index va element birga
+- Xato kamroq — `items[i]` ni qo'lda yozishda typo bo'lishi mumkin
+- Tezroq — `range(len(items))` qayta-qayta `len` chaqirmaydi
+- Pythonic — Python jamoasi qabul qilgan stil
+
+**A4.** `dis` — Python kodni bytecode'ga aylantirishni ko'rsatadi. Ishlataman: 
+- 2 ta variant tezligini taqqoslashda
+- "Kompilyator nimani optimizatsiya qildi?" bilish kerak bo'lganda
+- Production bug debug qilganda (kamdan-kam)
+
+Kunlik kod yozishda kerakmas. Senior+ darajada — kerak.
+
+**A5.** 
+- `print` — tez, oddiy. Lekin `print` ni unutib qoldirish bug. Production'da chiqib qolsa — xavfsizlik muammo.
+- `breakpoint()` — interaktiv, variable o'zgartirish ham mumkin. Murakkab muammolar uchun ideal. `PYTHONBREAKPOINT=0` bilan production'da o'chiriladi.
+
+Yengil debug — `print` (ko'pchilik shunday qiladi). Murakkab — `breakpoint()`. Mukammal yondashuv — `logging` modul (W8/W9 da).
+
+</details>
+
+---
+
+## 12. Principal lens — Day 5
+
+**Junior:** "Kod ishlasa bo'ldi."
+
+**Middle:** "Pythonic stil, PEP 8, performance haqida o'ylayman."
+
+**Senior:** 
+- Bytecode darajasida farqlarni tushunaman
+- Profilash usullarini bilaman (`%timeit`, `cProfile`)
+- Refactor — boshqalar uchun ham, faqat o'zim uchun emas
+- Code review da real qadriyat qo'shaman
+
+**Staff:**
+- Jamoa standartlari yarataman (style guide, linter config)
+- "Pythonic emas" patternni ko'rsatib, **alternativani** taklif qila olaman
+- Performance trade-off'larni biznes ta'siri bilan baholayman: "Bu 10ms tezroq, lekin o'qish 3× qiyin — qayerda kerak?"
+
+**Principal:**
+- "Kod yozish standartlari" da **qarama-qarshilik** sezish: pythonic vs simple vs explicit
+- Misol: f-string yangi developer uchun confusing bo'lsa-chi? Trade-off
+- Tarix bilim: `print >> sys.stderr` (Python 2), `%-format` (eski), `.format` (3.0), f-string (3.6+) — har birining sababi
+- Tool tanlash: ruff vs black + flake8 + isort — sabab bilan tushuntirish
+
+**Principal'lik test:**
+> "Bizning legacy codebase 60% PEP 8 ga rioya qilmaydi. Yangi linter qo'shsam, 5000+ xato chiqadi. Strategiya?"
+> **Kutilgan javob:** Step-by-step migration — yangi file'larda strict, eski file'larni asta-sekin, CI'da yangi xato qo'shilmasin, har sprint'da 1 file refactor.
+
+---
+
+## 13. Day 5 yakuni
+
+- [ ] PEP 8 asosiy qoidalarini bilaman
+- [ ] Kodni Pythonic'ga aylantira olaman
+- [ ] `breakpoint()` ishlataman
+- [ ] `dis` nima ekanini bilaman
+- [ ] Performance taqqoslashni `%timeit` bilan qila olaman
+- [ ] TODO refactor task'ini bajardim
+- [ ] Quiz 8+ ball
+
+**Ertaga (Day 6):** Mini-loyiha kuni. Hafta davomida o'rgangan barcha narsalarni birlashtirib **bitta dasturni** yozamiz.
+
+---
+
+## 14. Commit
+
+```bash
+git add week-01/day-05/
+git commit -m "feat(w1d5): pythonic style, dis, breakpoint, refactoring"
+```

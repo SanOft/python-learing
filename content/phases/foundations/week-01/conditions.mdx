@@ -1,0 +1,764 @@
+---
+phase: foundations
+phaseOrder: 0
+week: 1
+day: 2
+order: 2
+slug: conditions
+title: "Condition'lar va Boolean Logic"
+goal: "Dasturni qarorlar qabul qila oladigan qilish — 'agar X bo'lsa, Y qil'"
+durationMinutes: 180
+topics: [if-else, boolean, truthy-falsy, match]
+prerequisites: [types-and-variables]
+tasks:
+  bronze: [B1, B2, B3, B4, B5]
+  silver: [S1, S2, S3]
+  gold: [G1]
+quizCount: 5
+---
+
+# Week 1 · Day 2 — Condition'lar va Boolean Logic
+
+> **Bugungi maqsad:** Dasturni qarorlar qabul qila oladigan qilish — "agar X bo'lsa, Y qil"
+> **Vaqt:** 3 soat (1 soat nazariya + 2 soat amaliyot)
+> **Talab qilinadi:** Day 1 yakunlangan, BMI kalkulyator ishlaydi
+
+---
+
+## 1. Bugun nima o'rganamiz
+
+1. `if`, `elif`, `else` — Python'da qaror qabul qilish
+2. Taqqoslash operatorlari: `==`, `!=`, `<`, `>`, `<=`, `>=`
+3. Boolean (mantiqiy) operatorlar: `and`, `or`, `not`
+4. "Truthy" va "falsy" qiymatlar — Python'cha aniq tushuncha
+5. Ternary expression — bitta qatorli if
+6. `match/case` — Python 3.10+ ning yangiligi (kirish)
+7. Anti-pattern'lar — qachon `if`'ni noto'g'ri yozish
+
+---
+
+## 2. Nazariya — Dastur qaror qabul qiladi
+
+### 2.1. `if` — eng asosi
+
+Dastur "agar shart bajarilsa, mana shu kodni ishlat" deydi.
+
+```python
+yosh = 18
+
+if yosh >= 18:
+    print("Voyaga yetgan")
+```
+
+**Diqqat — indent (chekinish):**
+
+Python boshqa tillardan farqli — `{}` qavslar ishlatmaydi. **Bo'sh joy bilan** kod blokini ko'rsatadi.
+
+```python
+if yosh >= 18:
+    print("Voyaga yetgan")    # 4 ta bo'sh joy — bu if bloki ichida
+    print("Saylanish huquqi bor")
+print("Bu doim chiqadi")      # bo'sh joysiz — if dan tashqarida
+```
+
+```
+┌─────────────────────────────────────────┐
+│ if yosh >= 18:                          │
+│ ┌─── 4 bo'sh joy (indent)              │
+│ │   print("Voyaga yetgan")  ← bloky    │
+│ │   print("Saylanish bor")  ← bloky    │
+│ └───                                    │
+│ print("Tashqari")             ← bloky emas│
+└─────────────────────────────────────────┘
+```
+
+**Standart:** 4 ta bo'sh joy. Tab emas. VS Code avtomatik qiladi.
+
+### 2.2. `else` — boshqa hollarda
+
+```python
+yosh = 16
+
+if yosh >= 18:
+    print("Voyaga yetgan")
+else:
+    print("Voyaga yetmagan")
+```
+
+Yo if blok, yo else blok ishlaydi — **hech qachon ikkalasi birga emas**.
+
+### 2.3. `elif` — yana boshqa shart
+
+`elif` = "else if". Bir nechta shart tekshirish:
+
+```python
+ball = 85
+
+if ball >= 90:
+    print("A baho")
+elif ball >= 80:
+    print("B baho")
+elif ball >= 70:
+    print("C baho")
+elif ball >= 60:
+    print("D baho")
+else:
+    print("F baho")
+```
+
+**Muhim:** Python yuqoridan pastga tekshiradi va **birinchi mos kelganida to'xtaydi**. Yuqorida `ball = 85` ⇒ `>= 90` False, `>= 80` True ⇒ "B baho" chiqadi. Qolgani tekshirilmaydi.
+
+### 2.4. Taqqoslash operatorlari
+
+| Operator | Ma'no | Misol | Natija |
+|----------|-------|-------|--------|
+| `==` | Teng | `5 == 5` | `True` |
+| `!=` | Teng emas | `5 != 3` | `True` |
+| `<` | Kichik | `3 < 5` | `True` |
+| `>` | Katta | `3 > 5` | `False` |
+| `<=` | Kichik yoki teng | `5 <= 5` | `True` |
+| `>=` | Katta yoki teng | `5 >= 6` | `False` |
+
+**Diqqat:** `=` — tayinlash, `==` — taqqoslash. Aralashtirish — eng tez-tez xato.
+
+```python
+yosh = 18        # tayinlash
+if yosh == 18:   # taqqoslash
+    print("Aniq 18")
+```
+
+### 2.5. Boolean operatorlar — `and`, `or`, `not`
+
+**`and`** — har ikkala shart True bo'lishi kerak
+
+```python
+yosh = 25
+ish_bor = True
+
+if yosh >= 18 and ish_bor:
+    print("Kredit ololasiz")
+```
+
+**`or`** — kamida bittasi True bo'lishi kifoya
+
+```python
+hafta_kuni = "shanba"
+
+if hafta_kuni == "shanba" or hafta_kuni == "yakshanba":
+    print("Dam olish kuni")
+```
+
+**`not`** — qiymatni teskari qiladi
+
+```python
+yopiq = False
+
+if not yopiq:
+    print("Ochiq")
+```
+
+**Truth jadval:**
+
+```
+   AND               OR                NOT
+   ─────             ──────            ────────
+   T and T = T       T or T = T        not T = F
+   T and F = F       T or F = T        not F = T
+   F and T = F       F or T = T
+   F and F = F       F or F = F
+```
+
+### 2.6. Operator ustuvorligi
+
+```python
+True or False and False
+# Bu ((True) or (False and False)) = True or False = True
+
+# AND birinchi tekshiriladi, OR keyin
+```
+
+**Yodlash:** `not` → `and` → `or`. Lekin **chalkashtirmaslik uchun har doim qavs ishlat:**
+
+```python
+# Yomon
+True or False and False
+
+# Yaxshi
+True or (False and False)
+```
+
+### 2.7. Truthy va Falsy
+
+Python'da har qiymat boolean kontekstida (if ichida) "haqiqiy" yoki "yolg'on" sifatida tekshiriladi.
+
+**Falsy qiymatlar (False'ga teng):**
+
+```python
+False         # albatta
+None
+0             # int nol
+0.0           # float nol
+""            # bo'sh string
+[]            # bo'sh list (W3)
+{}            # bo'sh dict (W4)
+()            # bo'sh tuple (W4)
+set()         # bo'sh set (W5)
+```
+
+**Truthy** — qolgan hammasi:
+
+```python
+True, 1, -1, 3.14, "salom", "0", " ", [0], {1}, ...
+```
+
+**Diqqat:** `"0"`, `" "`, `[0]` — hammasi **truthy**! Chunki ular bo'sh emas.
+
+**Foydasi:**
+
+```python
+ism = ""
+
+if ism:
+    print(f"Salom, {ism}")
+else:
+    print("Ism kiritilmagan")
+# Chiqishi: Ism kiritilmagan (bo'sh string falsy)
+
+
+narx = 0
+if narx:
+    print(f"Narx: {narx}")
+else:
+    print("Bepul")
+# Chiqishi: Bepul (0 falsy)
+```
+
+**Pythonic stil:**
+
+```python
+# Yomon
+if len(ism) > 0:
+    ...
+if narx != 0:
+    ...
+
+# Yaxshi
+if ism:
+    ...
+if narx:
+    ...
+```
+
+### 2.8. Ternary — bitta qatorli if
+
+```python
+yosh = 20
+maqom = "katta" if yosh >= 18 else "kichik"
+print(maqom)   # katta
+```
+
+Format: `<true_natija> if <shart> else <false_natija>`
+
+JS'da `cond ? a : b`, Python'da `a if cond else b`. **Tartib boshqacha** — bunga ko'nikish kerak.
+
+**Qachon ishlatamiz:**
+- Oddiy 2 variantli tanlovda — yaxshi
+- 3+ shart — yo'q, `if/elif/else` ishlat
+
+```python
+# Yaxshi
+status = "ochiq" if soat >= 9 and soat < 18 else "yopiq"
+
+# Yomon (o'qish qiyin)
+status = "A" if x > 90 else "B" if x > 80 else "C" if x > 70 else "F"
+```
+
+### 2.9. `match/case` — Python 3.10+
+
+Yangi sintaksis, JS `switch` ga o'xshash, lekin kuchliroq:
+
+```python
+buyruq = "start"
+
+match buyruq:
+    case "start":
+        print("Boshlandi")
+    case "stop":
+        print("To'xtatildi")
+    case "pause":
+        print("Pauzada")
+    case _:                  # _ = boshqa hammasi (default)
+        print("Noma'lum buyruq")
+```
+
+Hozir oddiy ishlatamiz, W4 va W9 da chuqurroq (pattern matching).
+
+### 2.10. Zanjir taqqoslash
+
+Python'da matematikadek yozish mumkin:
+
+```python
+yosh = 25
+
+# Boshqa tillarda
+if yosh >= 18 and yosh <= 65:
+    print("Ishchi yoshda")
+
+# Python'da
+if 18 <= yosh <= 65:
+    print("Ishchi yoshda")
+```
+
+Ikkalasi bir xil ishlaydi, lekin ikkinchisi **Pythonic**.
+
+---
+
+## 3. Visual: Qaror daraxti
+
+BMI kalkulyatorimiz (Day 1 G1) qaror daraxti:
+
+```
+                    BMI qiymati
+                          │
+              ┌───────────┴───────────┐
+              │                       │
+          BMI < 18.5             BMI >= 18.5
+              │                       │
+       "Yetishmovchilik"   ┌──────────┴──────────┐
+                           │                     │
+                       BMI < 25              BMI >= 25
+                           │                     │
+                       "Normal"        ┌─────────┴────────┐
+                                       │                  │
+                                   BMI < 30           BMI >= 30
+                                       │                  │
+                                 "Ortiqcha vazn"     "Semizlik"
+```
+
+Kod:
+
+```python
+bmi = 27.5
+
+if bmi < 18.5:
+    natija = "Yetishmovchilik"
+elif bmi < 25:
+    natija = "Normal"
+elif bmi < 30:
+    natija = "Ortiqcha vazn"
+else:
+    natija = "Semizlik"
+
+print(natija)   # Ortiqcha vazn
+```
+
+---
+
+## 4. Code-along (30 daqiqa)
+
+Terminal'da:
+
+```python
+# 1. Oddiy if
+>>> yosh = 20
+>>> if yosh >= 18:
+...     print("Voyaga yetgan")
+... 
+Voyaga yetgan
+
+# 2. if/else
+>>> ball = 65
+>>> if ball >= 60:
+...     print("O'tdi")
+... else:
+...     print("Yiqildi")
+... 
+O'tdi
+
+# 3. Boolean operatorlar
+>>> yosh = 25
+>>> ish_bor = True
+>>> yosh >= 18 and ish_bor
+True
+>>> yosh >= 30 or ish_bor
+True
+>>> not ish_bor
+False
+
+# 4. Truthy/falsy
+>>> bool("")
+False
+>>> bool("salom")
+True
+>>> bool(0)
+False
+>>> bool([])
+False
+
+# 5. Zanjir taqqoslash
+>>> ball = 75
+>>> 60 <= ball <= 100
+True
+
+# 6. Ternary
+>>> yosh = 20
+>>> "katta" if yosh >= 18 else "kichik"
+'katta'
+```
+
+---
+
+## 5. Amaliyot tasklar (1.5 soat)
+
+### 🥉 Bronze (1 soat)
+
+**B1. Oddiy avtorizatsiya.** Foydalanuvchi nomini va parolni tekshir:
+
+```python
+saqlangan_user = "admin"
+saqlangan_parol = "1234"
+
+kiritgan_user = input("Login: ")
+kiritgan_parol = input("Parol: ")
+
+# Sen yoz: agar ikkalasi to'g'ri bo'lsa "Kirildi", aks holda "Xato"
+```
+
+**B2. Yosh kategoriyasi:**
+- 0-12 → "Bola"
+- 13-17 → "O'smir"
+- 18-29 → "Yosh"
+- 30-59 → "Katta"
+- 60+ → "Keksa"
+
+`yosh` o'zgaruvchisini turli qiymat bilan 5 marta sina.
+
+**B3. Toq/juftni aniqlash:**
+
+```python
+son = 17
+# Toq yoki juft ekanini aniqla va chiqar
+# Eslatma: `son % 2 == 0` — juft
+```
+
+**B4. Yil — kabisa yil mi?**
+
+Kabisa yili qoidasi:
+- 4 ga bo'linadi VA 100 ga bo'linmaydi, YOKI
+- 400 ga bo'linadi
+
+```python
+yil = 2024
+# Aniqla — kabisa yil mi?
+# Misol:
+# 2024 — kabisa (4 ga bo'linadi, 100 ga bo'linmaydi)
+# 2000 — kabisa (400 ga bo'linadi)
+# 1900 — kabisa emas (100 ga bo'linadi, lekin 400 ga emas)
+# 2023 — kabisa emas
+```
+
+**B5. Quyidagi kod chiqishi nima? Tahmin qil, keyin run qil:**
+
+```python
+x = 5
+y = 0
+z = ""
+
+if x:
+    print("x truthy")
+if y:
+    print("y truthy")
+if z:
+    print("z truthy")
+if not z:
+    print("z falsy")
+if x and y:
+    print("ikkalasi truthy")
+if x or y:
+    print("kamida birinchisi truthy")
+```
+
+### 🥈 Silver (30 daqiqa)
+
+**S1. BMI kalkulyator (Day 1 G1 ni davom ettir).**
+
+Endi kalkulyatorga **toifa** qo'sh:
+
+```
+=== BMI Kalkulyator ===
+Og'irligingiz (kg): 75
+Bo'yingiz (sm): 178
+
+Bo'y (m): 1.78
+BMI: 23.67
+Toifa: Normal
+Maslahat: Vazningizni saqlang!
+```
+
+Maslahatlar:
+- Yetishmovchilik → "Ko'proq ovqatlanishingiz kerak"
+- Normal → "Vazningizni saqlang!"
+- Ortiqcha vazn → "Sport bilan shug'ullaning"
+- Semizlik → "Shifokorga murojaat qiling"
+
+**S2. Bilet narxi.**
+
+Kinoteatr bilet narxi:
+- Asosiy narx: 50000 so'm
+- 12 yoshgacha — 50% chegirma
+- 65 yoshdan keyin — 30% chegirma
+- Talaba (student card bor) — 20% chegirma (alohida hisoblanmaydi yoshdan)
+
+`input()` orqali yosh va talaba ekanini (`True`/`False` — `input` har doim string qaytaradi, ehtiyot bo'l) so'ra. Yakuniy narxni hisobla.
+
+**S3. Login attempt limiter (3 marta urinish).**
+
+```python
+saqlangan_parol = "secret123"
+
+# Foydalanuvchiga 3 marta urinish bor
+# Har xato urinishdan keyin "Qoldi: N marta"
+# To'g'ri kiritsa "Kirildi"
+# 3 marta xato bo'lsa "Hisob bloklandi"
+
+# Bugun loop hali yo'q (Day 3 da). Shu sababli 3 ta alohida if bilan yoz.
+```
+
+### 🥇 Gold (30 daqiqa)
+
+**G1. Mini-loyiha: Soliq kalkulyatori.**
+
+O'zbekistondagi Yuridik shaxs daromad solig'i (taxminiy):
+- Daromad 1 mln so'mgacha — soliq yo'q
+- 1 mln – 5 mln so'm — 7%
+- 5 mln – 10 mln so'm — 12%
+- 10 mln – 25 mln so'm — 18%
+- 25 mln+ — 22%
+
+Foydalanuvchidan daromad miqdorini so'ra. Soliq summasi va sof daromadni chiqar:
+
+```
+=== Soliq Kalkulyatori ===
+Daromad (so'm): 7500000
+
+Soliq stavkasi: 12%
+Soliq summasi: 900000.00 so'm
+Sof daromad: 6600000.00 so'm
+```
+
+**Bonus:** Soliqni **bosqichli** hisobla (tariff progressive, real soliq tizimi shunday):
+- Birinchi 1 mln — 0%
+- Keyingi 4 mln (1-5 mln oraliq) — 7%
+- Keyingi 5 mln (5-10 mln) — 12%
+- ...va h.k.
+
+Misol: 7.5 mln so'mlik daromadda:
+- 1 mln × 0% = 0
+- 4 mln × 7% = 280000
+- 2.5 mln × 12% = 300000
+- Jami soliq: 580000 so'm
+
+Bu **murakkabroq** — agar bugungi materialdan qiyin bo'lsa, asosiy oddiy versiyada qol.
+
+---
+
+## 6. Refleksiya (15 daqiqa)
+
+Daftaringga yoz:
+
+1. Bugun eng qiziqarli narsa:
+2. Tushunish qiyin bo'lgan:
+3. `truthy/falsy` tushunchasi aniq:  Ha / Yo'q
+4. `and`/`or` ustuvorligini bilaman:  Ha / Yo'q
+5. Day 3 ga tayyorman:  Ha / Yo'q
+
+---
+
+## 7. Quiz (10 daqiqa)
+
+**Q1.** Quyidagi kod nima chiqaradi?
+```python
+x = 0
+if x:
+    print("A")
+elif x == 0:
+    print("B")
+else:
+    print("C")
+```
+
+**Q2.** `True and False or True` natijasi nima va nima uchun?
+
+**Q3.** Quyidagilardan qaysilari **truthy**?
+```python
+"", "0", " ", 0, 0.0, 0.1, [], [0], {}, {"a": 1}, None, False, True
+```
+
+**Q4.** Bu kodda xato bor. Top:
+```python
+yosh = input("Yosh: ")
+if yosh >= 18:
+    print("Voyaga yetgan")
+```
+
+**Q5.** Quyidagi 2 ta kod bir xil natija beradimi?
+```python
+# Variant 1
+if 60 <= ball <= 100:
+    print("O'tdi")
+
+# Variant 2
+if ball >= 60 and ball <= 100:
+    print("O'tdi")
+```
+
+<details>
+<summary>Javoblar</summary>
+
+**A1.** `B`. `x = 0` falsy ⇒ if False ⇒ elif tekshiradi ⇒ `0 == 0` True ⇒ "B".
+
+**A2.** `True`. `and` birinchi ishlaydi: `True and False` = `False`. Keyin `False or True` = `True`.
+
+**A3.** Truthy: `"0"`, `" "`, `0.1`, `[0]`, `{"a": 1}`, `True`. Qolgan hammasi falsy.
+- `"0"` — bo'sh emas string, truthy (xato qilish oson!)
+- `" "` — bo'sh joy ham belgi, truthy
+- `[0]` — bir elementli list, truthy
+- `True`/`False` — albatta
+
+**A4.** `input()` har doim **string** qaytaradi. `yosh = input(...)` ⇒ `yosh` — str. `str >= int` solishtirish — `TypeError`. Fix: `yosh = int(input("Yosh: "))`.
+
+**A5.** **Ha, bir xil**. Lekin birinchisi Pythonic.
+
+</details>
+
+---
+
+## 8. Senior darajada nazar
+
+### 8.1. Short-circuit evaluation
+
+`and` va `or` **lazy** ishlaydi — kerakli minimum tekshiradi:
+
+```python
+def expensive_check():
+    print("Tekshirilmoqda...")
+    return True
+
+# `False and X` — X tekshirilmaydi
+False and expensive_check()
+# Hech narsa chiqmaydi — funksiya chaqirilmadi
+
+# `True or X` — X tekshirilmaydi
+True or expensive_check()
+# Hech narsa chiqmaydi
+
+# `True and X` — X tekshiriladi
+True and expensive_check()
+# Tekshirilmoqda...
+# True
+```
+
+**Foydasi:** Production'da bu **xavfsizlik** uchun ishlatiladi:
+
+```python
+# user None bo'lsa, user.is_admin chaqirilmaydi — crash bo'lmaydi
+if user and user.is_admin:
+    grant_access()
+
+# noto'g'ri:
+if user.is_admin and user:    # user None bo'lsa — AttributeError
+    ...
+```
+
+### 8.2. `and`/`or` qiymat qaytaradi (bool emas)
+
+```python
+>>> "salom" or "alvido"
+'salom'
+
+>>> "" or "default qiymat"
+'default qiymat'
+
+>>> 0 or 5
+5
+```
+
+`or` — birinchi truthy qiymatni qaytaradi. `and` — birinchi falsy yoki oxirgi qiymatni.
+
+**Pythonic default qiymat:**
+
+```python
+# Eski stil
+ism = ism if ism else "Mehmon"
+
+# Pythonic
+ism = ism or "Mehmon"
+```
+
+**Diqqat:** Bu `ism` bo'sh string bo'lsa ham ishlaydi (chunki "" falsy). Agar `0` ham valid qiymat bo'lsa — `or` ishlatma:
+
+```python
+narx = narx or 100   # XATO — agar narx 0 bo'lsa, ham 100 qiladi
+narx = narx if narx is not None else 100   # to'g'ri
+```
+
+### 8.3. `is` vs `==` — yana
+
+Day 1 da eslatdik. Yana takror:
+
+```python
+a = [1, 2, 3]
+b = [1, 2, 3]
+c = a
+
+a == b    # True — qiymatlar teng
+a is b    # False — boshqa object'lar
+a is c    # True — bir xil object
+```
+
+**Qoida:** Faqat 3 ta holatda `is` ishlat:
+- `is None`
+- `is True` (kam)
+- `is False` (kam)
+
+Qolgan hamma yerda `==`.
+
+---
+
+## 9. Anti-pattern'lar
+
+| Yomon | Yaxshi |
+|-------|--------|
+| `if x == True:` | `if x:` |
+| `if x == False:` | `if not x:` |
+| `if x == None:` | `if x is None:` |
+| `if len(s) > 0:` | `if s:` |
+| `if x != None:` | `if x is not None:` |
+| Chuqur if'lar (4+ daraja) | Erta `return`, guard clauses (Day 4 da) |
+
+---
+
+## 10. Day 2 yakuni — sertifikat
+
+- [ ] `if`/`elif`/`else` yoza olaman
+- [ ] Taqqoslash va boolean operatorlarni bilaman
+- [ ] Truthy/falsy farqini tushunaman
+- [ ] Ternary yoza olaman
+- [ ] Zanjir taqqoslash (`a < x < b`) ishlatishni bilaman
+- [ ] BMI kalkulyator toifa bilan tugagan
+- [ ] Soliq kalkulyatori yozildi
+- [ ] Quiz 8+ ball
+
+**Ertaga (Day 3):** Loop'lar — `for` va `while`. Bir narsani ko'p marta takrorlash.
+
+---
+
+## 11. Commit
+
+```bash
+git add week-01/day-02/
+git commit -m "feat(w1d2): conditions, boolean logic, truthy/falsy"
+git push
+```
+
+Ko'rishguncha!

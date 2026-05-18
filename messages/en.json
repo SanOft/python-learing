@@ -1,0 +1,72 @@
+{
+  "app": {
+    "title": "Python Mastery",
+    "subtitle": "Learn Python from 0 to Senior"
+  },
+  "nav": {
+    "darslar": "Lessons",
+    "dashboard": "Dashboard",
+    "playground": "Playground",
+    "notes": "Notes",
+    "stats": "Stats",
+    "settings": "Settings",
+    "plan": "Master plan",
+    "login": "Sign in",
+    "logout": "Sign out"
+  },
+  "tabs": {
+    "mavzu": "Theory",
+    "amaliyot": "Practice",
+    "quizlar": "Quizzes",
+    "interview": "Interview base",
+    "realLife": "Real-life issues",
+    "progress": "Progress"
+  },
+  "tier": {
+    "bronze": "Bronze",
+    "silver": "Silver",
+    "gold": "Gold"
+  },
+  "lesson": {
+    "duration": "{minutes} min",
+    "goal": "Goal",
+    "prerequisites": "Prerequisites",
+    "noPrerequisites": "None",
+    "showAnswer": "Show answer",
+    "selfRate": "Self-rate",
+    "correct": "Correct",
+    "partial": "Partial",
+    "wrong": "Wrong",
+    "markComplete": "Mark as complete",
+    "completed": "Completed",
+    "commitInstruction": "Commit your work",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "reflection": {
+    "title": "What I learned today",
+    "learned": "Three new things today",
+    "struggled": "Hardest part",
+    "question": "Open question",
+    "readyNext": "Ready for tomorrow",
+    "yes": "Yes",
+    "no": "No",
+    "saved": "Saved"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "retry": "Retry",
+    "empty": "Empty"
+  },
+  "phases": {
+    "foundations": "Foundations",
+    "software-engineering": "Software Engineering",
+    "dsa": "DSA Deep Dive",
+    "backend": "Backend",
+    "devops": "DevOps & Production",
+    "security": "Security",
+    "ai-ml": "AI/ML/LLM",
+    "principal": "Principal Tier"
+  }
+}

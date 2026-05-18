@@ -1,0 +1,868 @@
+---
+phase: foundations
+phaseOrder: 0
+week: 1
+day: 4
+order: 4
+slug: functions
+title: "Function Asoslari"
+goal: "Kodingni qayta ishlatish, kichik bloklar qilib bo'lish"
+durationMinutes: 180
+topics: [def, return, parameter, default, scope, docstring]
+prerequisites: [loops]
+tasks:
+  bronze: [B1, B2, B3, B4, B5]
+  silver: [S1, S2, S3]
+  gold: [G1, G2]
+quizCount: 5
+---
+
+# Week 1 · Day 4 — Function Asoslari
+
+> **Bugungi maqsad:** Kodingni qayta ishlatish, kichik bloklar qilib bo'lish
+> **Vaqt:** 3 soat
+> **Talab qilinadi:** Day 1-3 yakunlangan
+
+---
+
+## 1. Bugun nima o'rganamiz
+
+1. Function nima va nima uchun kerak
+2. `def` bilan function yaratish
+3. Parameter va argument farqi
+4. `return` — qiymat qaytarish
+5. Default parameter qiymatlar
+6. Keyword va positional argument
+7. Scope — local va global o'zgaruvchilar
+8. Docstring — function'ni hujjatlash
+9. Pure function vs side effect
+10. Guard clause — Pythonic erta qaytish
+
+---
+
+## 2. Nazariya — Function nima?
+
+Function = "kodning kichik bo'lagi, nom berilgan, qayta-qayta ishlatish mumkin".
+
+**Function'siz:**
+
+```python
+# Doiraning yuzini hisoblash kerak — bir nechta joyda
+yuza1 = 3.14159 * 5 ** 2
+yuza2 = 3.14159 * 10 ** 2
+yuza3 = 3.14159 * 7 ** 2
+print(yuza1, yuza2, yuza3)
+```
+
+**Function bilan:**
+
+```python
+def doira_yuzasi(radius):
+    return 3.14159 * radius ** 2
+
+yuza1 = doira_yuzasi(5)
+yuza2 = doira_yuzasi(10)
+yuza3 = doira_yuzasi(7)
+```
+
+Foydasi:
+- **DRY** (Don't Repeat Yourself) — bir narsani 2 marta yozmaslik
+- **O'zgarish bir joyda** — formula yangilash kerak bo'lsa, faqat function ichida
+- **O'qish oson** — `doira_yuzasi(5)` aniq, `3.14159 * 5 ** 2` emas
+
+### 2.1. Function yaratish — `def`
+
+```python
+def salom_ber():
+    print("Salom!")
+
+# Function chaqirish
+salom_ber()
+# Chiqishi: Salom!
+```
+
+Struktura:
+
+```
+   def    salom_ber    (   )    :
+    │         │         │   │   │
+    │         │         │   │   └── Bloky boshlanadi
+    │         │         │   └────── Argument'lar (yo'q hozir)
+    │         │         └────────── Qavslar
+    │         └──────────────────── Function nomi
+    └────────────────────────────── Kalit so'z
+
+       print("Salom!")  ← Indent qilingan blok
+```
+
+### 2.2. Parameter va argument
+
+```python
+def salomlash(ism):       # `ism` — parameter
+    print(f"Salom, {ism}!")
+
+salomlash("Sanjar")        # "Sanjar" — argument
+```
+
+**Farq:**
+- **Parameter** — function tomonidan kutilayotgan o'zgaruvchi (function ichida)
+- **Argument** — chaqirilganda berilgan qiymat (tashqaridan)
+
+Ko'pchilik aralashtirib ishlatadi — katta gap emas.
+
+### 2.3. Bir nechta parameter
+
+```python
+def qo'shish(a, b):
+    natija = a + b
+    print(natija)
+
+qo'shish(5, 3)     # 8
+qo'shish(10, 20)   # 30
+```
+
+### 2.4. `return` — qiymat qaytarish
+
+Yuqorida `print()` qildik — bu **chiqarish**, lekin natija qaytarmaydi. Function natija qaytarish uchun `return` ishlatadi:
+
+```python
+def qo'shish(a, b):
+    return a + b
+
+natija = qo'shish(5, 3)
+print(natija)            # 8
+print(qo'shish(10, 20))  # 30
+
+# Natijani ishlatish mumkin
+ko'paytirilgan = qo'shish(5, 3) * 2    # 16
+```
+
+**Farq:**
+
+```python
+def chiqaradi():
+    print("Salom")
+    # return yo'q — None qaytaradi
+
+def qaytaradi():
+    return "Salom"
+    # qiymatni qaytaradi
+
+x = chiqaradi()      # Salom (chiqdi)
+print(x)             # None
+
+y = qaytaradi()      # hech narsa chiqmaydi
+print(y)             # Salom
+```
+
+**Qoida:** Function natijani **qaytaradi**, chiqarmaydi. `print` faqat foydalanuvchiga ko'rsatish uchun.
+
+### 2.5. `return` darhol tugatadi
+
+`return` chaqirilgan zahoti function tugaydi:
+
+```python
+def tekshir(yosh):
+    if yosh < 0:
+        return "Xato yosh"      # bu yerda funksiya tugaydi
+    if yosh < 18:
+        return "Voyaga yetmagan"
+    return "Voyaga yetgan"      # yuqoridagi shart bajarilmagan bo'lsa
+
+print(tekshir(25))    # Voyaga yetgan
+print(tekshir(15))    # Voyaga yetmagan
+print(tekshir(-5))    # Xato yosh
+```
+
+Bu **guard clause** patterni — eng erta xato shartlarni qaytarib, asosiy mantiqni "tekis" qilib qoldirish. Pythonic.
+
+**Yomon (nested):**
+
+```python
+def tekshir(yosh):
+    if yosh >= 0:
+        if yosh >= 18:
+            return "Voyaga yetgan"
+        else:
+            return "Voyaga yetmagan"
+    else:
+        return "Xato yosh"
+```
+
+**Yaxshi (guard clauses):**
+
+```python
+def tekshir(yosh):
+    if yosh < 0:
+        return "Xato yosh"
+    if yosh < 18:
+        return "Voyaga yetmagan"
+    return "Voyaga yetgan"
+```
+
+### 2.6. Bir nechta qiymat qaytarish
+
+```python
+def min_max(a, b, c):
+    eng_kichik = min(a, b, c)
+    eng_katta = max(a, b, c)
+    return eng_kichik, eng_katta    # tuple sifatida qaytadi (W4)
+
+natija = min_max(5, 2, 8)
+print(natija)                       # (2, 8)
+
+# Unpacking (W4 da chuqurroq)
+kichik, katta = min_max(5, 2, 8)
+print(kichik, katta)                # 2 8
+```
+
+### 2.7. Default parameter
+
+```python
+def salom(ism, salomlashish="Salom"):
+    print(f"{salomlashish}, {ism}!")
+
+salom("Sanjar")                       # Salom, Sanjar!
+salom("Sanjar", "Assalomu alaykum")   # Assalomu alaykum, Sanjar!
+```
+
+`salomlashish` parameter qiymati berilmasa, default `"Salom"` ishlatiladi.
+
+**Qoida:** Default'siz parameter'lar avval, default'lilar keyin:
+
+```python
+# Yaxshi
+def f(a, b, c="default"):
+    pass
+
+# Xato — SyntaxError
+def f(a="default", b, c):
+    pass
+```
+
+### 2.8. Mutable default trap — DIQQAT
+
+Bu **Python'da eng mashhur xato**. Hali list o'rganmadik (W3), lekin trap'ni hozir ko'rsatib qo'yaman:
+
+```python
+# YOMON — bug bor
+def qo'sh(element, ro'yxat=[]):
+    ro'yxat.append(element)
+    return ro'yxat
+
+a = qo'sh(1)     # [1]
+b = qo'sh(2)     # [1, 2] — NIMA?
+c = qo'sh(3)     # [1, 2, 3] — !!!
+```
+
+Sabab: default qiymat function **definition vaqtida** bir marta yaratiladi, har chaqiruvda emas. JS'dan farqli.
+
+**Fix:**
+
+```python
+def qo'sh(element, ro'yxat=None):
+    if ro'yxat is None:
+        ro'yxat = []
+    ro'yxat.append(element)
+    return ro'yxat
+
+a = qo'sh(1)     # [1]
+b = qo'sh(2)     # [2]
+```
+
+**Qoida:** Default qiymat sifatida `[]`, `{}`, `set()` — hech qachon ishlatmasdan. `None` qo'y, function ichida tekshir.
+
+### 2.9. Keyword argument
+
+Function'ni 2 xil chaqirish mumkin:
+
+```python
+def shaxs(ism, yosh, kasb):
+    print(f"{ism}, {yosh}, {kasb}")
+
+# Positional — tartib muhim
+shaxs("Sanjar", 28, "Engineer")
+
+# Keyword — nom bilan, tartib muhim emas
+shaxs(yosh=28, ism="Sanjar", kasb="Engineer")
+
+# Aralash — avval positional, keyin keyword
+shaxs("Sanjar", kasb="Engineer", yosh=28)
+```
+
+**Foyda:** Ko'p argument bor function chaqirig'ida o'qish oson:
+
+```python
+# Tushunarsiz
+yangi_user(True, False, 30, None, "admin", False)
+
+# Aniq
+yangi_user(
+    aktiv=True,
+    administrator=False,
+    yosh=30,
+    avatar=None,
+    rol="admin",
+    test_user=False,
+)
+```
+
+### 2.10. `*args` va `**kwargs` (kirish)
+
+Cheksiz miqdorda argument qabul qilish:
+
+```python
+def yig'indi(*sonlar):           # * — variadic, ro'yxatga to'playdi
+    natija = 0
+    for s in sonlar:
+        natija += s
+    return natija
+
+print(yig'indi(1, 2, 3))         # 6
+print(yig'indi(10, 20, 30, 40))  # 100
+```
+
+`*args` — istalgan miqdorda positional argument. `**kwargs` — keyword argumentlar:
+
+```python
+def info(**ma'lumotlar):
+    for nom, qiymat in ma'lumotlar.items():
+        print(f"{nom}: {qiymat}")
+
+info(ism="Sanjar", yosh=28, kasb="Engineer")
+# ism: Sanjar
+# yosh: 28
+# kasb: Engineer
+```
+
+`*args`/`**kwargs` — W7 da chuqurroq. Hozir bilib qo'y.
+
+### 2.11. Scope — local va global
+
+```python
+nom = "global qiymat"     # global o'zgaruvchi
+
+def f():
+    nom = "local qiymat"  # local o'zgaruvchi (function ichida)
+    print(nom)
+
+f()                       # local qiymat
+print(nom)                # global qiymat — o'zgarmadi
+```
+
+**Qoida:** Function ichida o'zgaruvchi yaratsang — bu **local**. Tashqi koddagi global qiymatga ta'sir qilmaydi.
+
+**Global qiymatni function ichida O'ZGARTIRISH** (tavsiya etilmaydi):
+
+```python
+sanagich = 0
+
+def oshir():
+    global sanagich      # majburiy e'lon
+    sanagich += 1
+
+oshir()
+oshir()
+print(sanagich)          # 2
+```
+
+`global` ishlatish — code smell. To'g'ri yo'l: return qil va variable'ga tayinla.
+
+### 2.12. Docstring
+
+Function'ni hujjatlash:
+
+```python
+def doira_yuzasi(radius):
+    """Doira yuzasini hisoblaydi.
+    
+    Args:
+        radius: Doiraning radiusi (musbat son)
+    
+    Returns:
+        Yuza qiymati (kvadrat birlikda)
+    """
+    return 3.14159 * radius ** 2
+```
+
+`"""..."""` — function birinchi qatori. Buni IDE va `help()` ko'radi:
+
+```python
+>>> help(doira_yuzasi)
+Help on function doira_yuzasi:
+
+doira_yuzasi(radius)
+    Doira yuzasini hisoblaydi.
+    ...
+```
+
+**Qoida:** Public function'larda har doim docstring yoz.
+
+---
+
+## 3. Visual: Function chaqirig'i
+
+```python
+def kvadrat(x):
+    return x * x
+
+natija = kvadrat(5)
+```
+
+```
+   Asosiy oqim:
+   
+   ┌─────────────────────────────────┐
+   │ natija = kvadrat(5)             │
+   │              │                  │
+   │              ▼                  │
+   │  ┌───────────────────────────┐  │
+   │  │ def kvadrat(x):           │  │
+   │  │     x = 5  ◄─── argument  │  │
+   │  │     return x * x          │  │
+   │  │           │               │  │
+   │  │           └─── 25 qaytadi │  │
+   │  └───────────────────────────┘  │
+   │              │                  │
+   │              ▼                  │
+   │ natija = 25                     │
+   └─────────────────────────────────┘
+```
+
+---
+
+## 4. Code-along (30 daqiqa)
+
+```python
+# 1. Oddiy function
+>>> def salom():
+...     print("Salom!")
+... 
+>>> salom()
+Salom!
+
+# 2. Parameter bilan
+>>> def salom(ism):
+...     print(f"Salom, {ism}!")
+... 
+>>> salom("Sanjar")
+Salom, Sanjar!
+
+# 3. Return
+>>> def kvadrat(x):
+...     return x * x
+... 
+>>> kvadrat(5)
+25
+>>> r = kvadrat(7)
+>>> r
+49
+
+# 4. Bir nechta parameter
+>>> def maks(a, b):
+...     if a > b:
+...         return a
+...     return b
+... 
+>>> maks(10, 25)
+25
+
+# 5. Default qiymat
+>>> def salom(ism, salom_so'zi="Salom"):
+...     print(f"{salom_so'zi}, {ism}")
+... 
+>>> salom("Sanjar")
+Salom, Sanjar
+>>> salom("Sanjar", "Assalomu alaykum")
+Assalomu alaykum, Sanjar
+
+# 6. Keyword argument
+>>> def shaxs(ism, yosh):
+...     print(ism, yosh)
+... 
+>>> shaxs(yosh=28, ism="Sanjar")
+Sanjar 28
+
+# 7. Bir nechta qaytarish
+>>> def min_max(lst):
+...     return min(lst), max(lst)
+... 
+>>> min_max([5, 2, 8, 1, 9])
+(1, 9)
+>>> a, b = min_max([5, 2, 8, 1, 9])
+>>> a, b
+(1, 9)
+```
+
+---
+
+## 5. Amaliyot tasklar (1.5 soat)
+
+### 🥉 Bronze (1 soat)
+
+**B1.** Quyidagi function'larni yoz:
+
+```python
+def kvadrat(x):
+    """x ning kvadratini qaytaradi"""
+    # yoz
+
+def kub(x):
+    """x ning kubini qaytaradi"""
+    # yoz
+
+def yig'indi(a, b):
+    """a + b qaytaradi"""
+    # yoz
+
+def maks_uchta(a, b, c):
+    """3 sondan eng kattasini qaytaradi"""
+    # yoz
+
+def juftmi(n):
+    """n juft bo'lsa True, aks holda False"""
+    # yoz
+```
+
+Har birini 3 ta test qiymat bilan tekshir.
+
+**B2.** `salomlashish(ism, til)` — til parametriga qarab salomlashishi:
+- "uz" → "Salom, {ism}"
+- "en" → "Hello, {ism}"
+- "ru" → "Привет, {ism}"
+- Boshqa → "Hi, {ism}"
+
+Default til — "uz".
+
+**B3.** `temp_konvert(qiymat, dan, ga)` — temperatura konversiyasi:
+- C → F: `F = C * 9/5 + 32`
+- F → C: `C = (F - 32) * 5/9`
+- C → K: `K = C + 273.15`
+- K → C: `C = K - 273.15`
+
+```python
+print(temp_konvert(25, "C", "F"))     # 77.0
+print(temp_konvert(98.6, "F", "C"))   # 37.0
+```
+
+**B4.** `tubmi(n)` — Day 3 da yozgan tub son tekshiruvini **function**'ga aylantir.
+
+**B5.** `tekshir_parol(parol)` — quyidagilarni tekshiradi:
+- Uzunligi >= 8
+- Kamida 1 ta katta harf
+- Kamida 1 ta raqam
+
+Hammasi to'g'ri bo'lsa `True`, aks holda `False`. Hint: `parol.isupper()`, `parol.isdigit()` keyingi haftada — hozircha loop'da har belgini tekshirib chiq.
+
+### 🥈 Silver (30 daqiqa)
+
+**S1. Kalkulyator function'lari.**
+
+Quyidagilarni yoz:
+
+```python
+def qo'sh(a, b): ...
+def ayir(a, b): ...
+def ko'paytir(a, b): ...
+def bo'l(a, b): ...    # ehtiyot: b=0 bo'lsa nima qaytaradi?
+def daraja(a, b): ...
+def modul(a, b): ...
+```
+
+`bo'l(10, 0)` chaqirilganda crash qilmasin — `None` qaytarsin (yoki maxsus xabar). Ertaga `try/except` o'rganamiz, hozir if bilan.
+
+**S2. Bilet narxi (Day 2 S2 ni function'ga aylantir).**
+
+```python
+def bilet_narxi(yosh, talaba=False):
+    """Kinoteatr bilet narxini hisoblaydi.
+    
+    Args:
+        yosh: Yoshi
+        talaba: Student card bormi (default: False)
+    
+    Returns:
+        Yakuniy narx (so'm)
+    """
+    # implementatsiya
+```
+
+```python
+print(bilet_narxi(10))                # 25000 (50% chegirma)
+print(bilet_narxi(30))                # 50000 (chegirmasiz)
+print(bilet_narxi(30, talaba=True))   # 40000 (20% chegirma)
+print(bilet_narxi(70))                # 35000 (30% chegirma)
+```
+
+**S3. FizzBuzz function.**
+
+Day 3 B6 ni function qilib qayta yoz:
+
+```python
+def fizzbuzz(n):
+    """1 dan n gacha FizzBuzz qatoriga aylantiradi."""
+    # for ichida — har raqamga "Fizz", "Buzz", "FizzBuzz" yoki son
+    # print qilma — har qatorni print qilib bor
+
+fizzbuzz(30)
+```
+
+### 🥇 Gold (30 daqiqa)
+
+**G1. Mini-loyiha: BMI kalkulyator — function bilan refactor.**
+
+Day 2 S1 ni function'larga ajrat:
+
+```python
+def bmi_hisobla(og'irlik_kg, bo'y_sm):
+    """BMI qiymatini hisoblaydi."""
+    # implementatsiya
+
+def bmi_toifa(bmi):
+    """BMI qiymatiga qarab toifa qaytaradi."""
+    # "Yetishmovchilik" | "Normal" | "Ortiqcha vazn" | "Semizlik"
+
+def bmi_maslahat(toifa):
+    """Toifaga qarab maslahat qaytaradi."""
+    # ...
+
+def to'liq_bmi_hisobot(og'irlik_kg, bo'y_sm):
+    """To'liq matnli hisobot qaytaradi."""
+    # bmi_hisobla + bmi_toifa + bmi_maslahat birlashtir
+    # f-string bilan chiroyli format
+
+# Asosiy kod
+print(to'liq_bmi_hisobot(75, 178))
+```
+
+Chiqishi:
+```
+=== BMI Hisobot ===
+Og'irlik: 75 kg
+Bo'y: 178 sm
+BMI: 23.67
+Toifa: Normal
+Maslahat: Vazningizni saqlang!
+```
+
+**G2. Number guessing game (Day 3 G2) — function bilan refactor.**
+
+```python
+def random_son(min_=1, max_=100):
+    """Tasodifiy son qaytaradi"""
+    # implementatsiya
+
+def taxmin_tekshir(taxmin, to'g'ri_javob):
+    """Returns: 'kichik', 'katta', yoki 'topildi'"""
+    # implementatsiya
+
+def o'yin(maks_urinish=7):
+    """O'yinni boshlaydi va natijani qaytaradi"""
+    # while loop
+    # taxmin_tekshir chaqir
+    # urinish hisobini olib bor
+    # Returns: True (yutdi) yoki False (yutqazdi)
+
+# Asosiy
+yutdi = o'yin()
+if yutdi:
+    print("Tabriklayman!")
+else:
+    print("Keyingisi yaxshiroq")
+```
+
+---
+
+## 6. Refleksiya (15 daqiqa)
+
+1. `print` vs `return` farqini bilaman: Ha / Yo'q
+2. Default parameter'larni ishlata olaman: Ha / Yo'q
+3. Guard clause patterni aniq: Ha / Yo'q
+4. Mutable default trap'ni unutmayman: Ha / Yo'q
+5. Day 5 ga tayyorman: Ha / Yo'q
+
+---
+
+## 7. Quiz (10 daqiqa)
+
+**Q1.** Quyidagi function nima qaytaradi?
+```python
+def f(x):
+    if x > 0:
+        return x
+    
+result = f(-5)
+print(result)
+```
+
+**Q2.** Xato bormi?
+```python
+def f(a, b=10, c):
+    return a + b + c
+```
+
+**Q3.** Bu kod nima chiqaradi?
+```python
+def f(lst=[]):
+    lst.append(1)
+    return lst
+
+print(f())
+print(f())
+print(f())
+```
+
+**Q4.** `return` va `print` farqi nimada?
+
+**Q5.** Quyidagi 2 chaqirig'i bir xil natija beradimi?
+```python
+def f(a, b, c):
+    return a - b - c
+
+x = f(10, 3, 2)
+y = f(c=2, a=10, b=3)
+```
+
+<details>
+<summary>Javoblar</summary>
+
+**A1.** `None`. `x = -5`, shart bajarilmaydi, `return` ishga tushmaydi. Python'da `return`siz function `None` qaytaradi.
+
+**A2.** Ha — `SyntaxError`. Default qiymatli parameter'dan keyin default'siz parameter bo'la olmaydi. Fix: `def f(a, c, b=10):`.
+
+**A3.** 
+```
+[1]
+[1, 1]
+[1, 1, 1]
+```
+Mutable default trap! Default list bir marta yaratiladi, har chaqiruvda bir xil object ishlatiladi.
+
+**A4.** `print` — ekranga chiqaradi, qaytaradigan qiymat `None`. `return` — qiymatni qaytaradi (variable'ga tayinlash, hisob-kitobda ishlatish mumkin). Function'lar **odatda `return` qiladi**, `print` faqat foydalanuvchiga ko'rsatish uchun.
+
+**A5.** Ha — bir xil. `10 - 3 - 2 = 5`. Keyword argument bilan tartib muhim emas, qiymatlar nom bilan moslantiriladi.
+
+</details>
+
+---
+
+## 8. Senior darajada nazar
+
+### 8.1. Pure function vs side effect
+
+**Pure function** — bir xil argument bilan har doim bir xil natija. Tashqi holatga ta'sir qilmaydi.
+
+```python
+# Pure
+def qo'shish(a, b):
+    return a + b
+
+# Side effect (yomon)
+sanagich = 0
+def oshir():
+    global sanagich
+    sanagich += 1   # tashqi state'ni o'zgartirdi
+    return sanagich
+
+# Side effect (yomon)
+def saqlash(qiymat):
+    with open("data.txt", "a") as f:    # file yozdi
+        f.write(qiymat)
+```
+
+**Qoida:** Iloji boricha pure function yoz. Side effect — qachonki **majburiy**.
+
+Foyda:
+- Test qilish oson
+- Parallel ishlatish xavfsiz
+- Debug osonroq
+- "Refactor" qilish oson
+
+### 8.2. Function nomlash
+
+- Action — fe'l: `calculate`, `save`, `validate`, `parse`
+- Tekshirish (bool qaytaradi) — `is_`, `has_`, `can_`: `is_admin`, `has_permission`
+- Olish — `get_`, `find_`, `fetch_`
+- Yaratish — `create_`, `make_`, `build_`
+
+**Yomon:**
+```python
+def data(): ...           # nima qiladi?
+def process(x): ...       # tushuksiz
+def stuff(): ...
+```
+
+**Yaxshi:**
+```python
+def fetch_user(user_id): ...
+def calculate_tax(income): ...
+def is_valid_email(email): ...
+```
+
+### 8.3. Function uzunligi
+
+**Qoida:** Function 20 qatordan oshmasin. Oshsa — bo'lib tashla.
+
+Bu strict emas, lekin ko'rsatkich. Katta function = qiyin test, qiyin tushunish.
+
+### 8.4. SOLID — Single Responsibility
+
+Function **bitta narsa** qilsin. "Va" so'zi ishlatsang — bu xato signal:
+
+```python
+# Yomon — "ma'lumot olishi VA hisoblash VA saqlash"
+def process_user(user_id):
+    user = fetch_user(user_id)
+    age = calculate_age(user.dob)
+    save_to_db(user.id, age)
+    return age
+
+# Yaxshi — har birini alohida
+def fetch_user(user_id): ...
+def calculate_age(dob): ...
+def save_age(user_id, age): ...
+
+# Birlashtirish — yuqorida (orchestration)
+def update_user_age(user_id):
+    user = fetch_user(user_id)
+    age = calculate_age(user.dob)
+    save_age(user.id, age)
+    return age
+```
+
+---
+
+## 9. Anti-pattern'lar
+
+| Yomon | Yaxshi |
+|-------|--------|
+| Default qiymat `[]` yoki `{}` | `None` + ichkarida tekshirish |
+| `global` o'zgaruvchi o'zgartirish | Argument + return |
+| Function ichida `print` qilib qaytarmaslik | `return` |
+| `return` yo'qligi (None qaytaradi) | Aniq `return None` yoki natija |
+| Funksiya 50+ qator | Kichik function'larga bo'lish |
+| Hech qachon docstring | Public function har doim hujjatli |
+| Cheksiz nested if | Guard clause |
+
+---
+
+## 10. Day 4 yakuni
+
+- [ ] `def` bilan function yarataman
+- [ ] `return` va `print` farqini bilaman
+- [ ] Default parameter ishlatishni va trap'larini bilaman
+- [ ] Guard clause patterni aniq
+- [ ] BMI kalkulyator function'larga ajratildi
+- [ ] Number guessing game function'larga ajratildi
+- [ ] Quiz 8+ ball
+
+**Ertaga (Day 5):** Senior darajada — kod sifati, pythonic style, naming convention, real-world function patterns.
+
+---
+
+## 11. Commit
+
+```bash
+git add week-01/day-04/
+git commit -m "feat(w1d4): functions, parameters, return, scope"
+```

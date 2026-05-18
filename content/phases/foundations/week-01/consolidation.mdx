@@ -1,0 +1,668 @@
+---
+phase: foundations
+phaseOrder: 0
+week: 1
+day: 7
+order: 7
+slug: consolidation
+title: "Konsolidatsiya: Quiz, Mock Interview, Refleksiya"
+goal: "Haftani yakunlash — bilimni mustahkamlash, keyingi haftaga tayyorgarlik"
+durationMinutes: 180
+topics: [quiz, mock-interview, kata, principal-lens, review]
+prerequisites: [money-manager]
+tasks:
+  bronze: []
+  silver: []
+  gold: []
+quizCount: 30
+sectionOverrides:
+  "2": quizlar
+  "3": quizlar
+  "4": interview
+  "5": interview
+  "6": real-life
+  "7": progress
+  "8": progress
+  "9": progress
+---
+
+# Week 1 · Day 7 — Konsolidatsiya: Quiz, Mock Interview, Refleksiya
+
+> **Bugungi maqsad:** Haftani yakunlash — bilimni mustahkamlash, sayyora qoldiqlarni to'ldirish, keyingi haftaga tayyorgarlik
+> **Vaqt:** 3 soat
+> **Talab qilinadi:** Day 1-6 yakunlangan, Money Manager loyihasi ishlaydi
+
+---
+
+## 1. Bugun nima qilamiz
+
+Bu kun **yangi material yo'q**. Faqat:
+1. To'liq quiz (30 ta savol — barcha mavzular)
+2. Mock interview — Junior pozitsiya darajasida
+3. Coding katasi — interview style
+4. Principal lens — har mavzu bo'yicha
+5. Hafta refleksiyasi va ball
+6. Week 2 ga tayyorgarlik
+
+---
+
+## 2. To'liq quiz — 30 savol
+
+**Qoidalar:**
+- Daftaringda javob yoz (REPL ochmasdan)
+- 30 daqiqa vaqt
+- Tugagandan keyin javoblarni tekshir
+- 24+ to'g'ri = a'lo, 18-23 = yaxshi, 12-17 = qaytarib o'rganish kerak, <12 = hafta qayta
+
+### Bo'lim A: Type'lar va Variable'lar (Day 1)
+
+**Q1.** `type(3.0 / 1)` natijasi?
+
+**Q2.** `int("12.5")` ishlaydimi? Sabab?
+
+**Q3.** Quyidagi qaysilari **falsy**? `0`, `"0"`, `[]`, `[0]`, `None`, `False`, `""`, `" "`
+
+**Q4.** `bool(bool(False))` natijasi?
+
+**Q5.** `x = 5; y = x; x = 10; print(y)` chiqishi?
+
+**Q6.** PEP 8 bo'yicha qaysi variable nomi to'g'ri:
+`UserName`, `user_name`, `username`, `userName`?
+
+### Bo'lim B: Condition'lar (Day 2)
+
+**Q7.** `True and 0 or 5` natijasi va sabab?
+
+**Q8.** Quyidagi kod nima chiqaradi?
+```python
+x = None
+if x:
+    print("A")
+elif x is None:
+    print("B")
+else:
+    print("C")
+```
+
+**Q9.** `5 < x < 10` va `x > 5 and x < 10` — bir xilmi?
+
+**Q10.** `if x == None:` o'rniga nima yozish kerak va NIMA UCHUN?
+
+**Q11.** Quyidagi kod ishlaydi, lekin xato yondashuvga ega — top:
+```python
+ish_kuni = True
+if ish_kuni == True:
+    print("Ish")
+```
+
+### Bo'lim C: Loop'lar (Day 3)
+
+**Q12.** `range(5, 0, -1)` qaysi qiymatlarni qaytaradi?
+
+**Q13.** Bu kod necha marta `print` qiladi?
+```python
+for i in range(3):
+    for j in range(5):
+        print(i, j)
+```
+
+**Q14.** `break` va `continue` farqi?
+
+**Q15.** `for-else` `else` qachon ishlaydi?
+
+**Q16.** `enumerate(items, start=1)` nima qiladi?
+
+**Q17.** `while True:` cheksiz loop'dan chiqishning to'g'ri yo'li?
+
+### Bo'lim D: Function'lar (Day 4)
+
+**Q18.** Quyidagi function nima qaytaradi?
+```python
+def f(x):
+    if x > 0:
+        x * 2
+print(f(5))
+```
+
+**Q19.** Mutable default trap'ni 1 jumlada tushuntir.
+
+**Q20.** Quyidagi 2 chaqirish bir xil natija beradimi?
+```python
+def f(a, b, c=10): ...
+f(1, 2)
+f(c=10, a=1, b=2)
+```
+
+**Q21.** Guard clause patterni nima va nima uchun?
+
+**Q22.** `return None`, `return`, `return ()` — farqi?
+
+**Q23.** Function ichida `global x` ishlatish — code smell mi va NIMA UCHUN?
+
+### Bo'lim E: Senior/Pythonic (Day 5)
+
+**Q24.** Quyidagi 2 dan qaysi tezroq va NIMA UCHUN?
+```python
+# A
+s = ""
+for i in range(1000):
+    s += str(i)
+
+# B
+s = "".join(str(i) for i in range(1000))
+```
+
+**Q25.** `breakpoint()` qachon `print()`'dan yaxshi?
+
+**Q26.** `dis` modul nima qiladi?
+
+**Q27.** Quyidagi kod Pythonic emas — qayta yoz:
+```python
+if len(my_list) == 0:
+    print("bo'sh")
+```
+
+**Q28.** `x = y or "default"` patterni qachon **xato** bo'lishi mumkin?
+
+**Q29.** `pep8`, `ruff`, `black`, `mypy` — qaysi biri qaysini qiladi (faqat aytib bering, ishlatmadingiz hali)?
+
+**Q30.** Senior darajada function nomi: `process_data` — yaxshi mi? Sabab.
+
+---
+
+## 3. Javoblar
+
+<details>
+<summary>Bo'lim A javoblari</summary>
+
+**A1.** `<class 'float'>`. `/` har doim float qaytaradi. `int / int = float`.
+
+**A2.** Yo'q, `ValueError`. `int()` faqat butun son string'larni qabul qiladi. Fix: `int(float("12.5"))` → `12`.
+
+**A3.** Falsy: `0`, `[]`, `None`, `False`, `""`. Truthy: `"0"`, `[0]`, `" "`.
+
+**A4.** `False`. `bool(False) = False`, `bool(False) = False`.
+
+**A5.** `5`. `y = x` `y` ga 5 ni nusxasini beradi (int — immutable). `x` keyin o'zgartirilsa `y` o'zgarmaydi.
+
+**A6.** `user_name`. snake_case standart.
+
+</details>
+
+<details>
+<summary>Bo'lim B javoblari</summary>
+
+**A7.** `5`. `and` birinchi ishlaydi: `True and 0 = 0` (and birinchi falsy yoki oxirgini qaytaradi). Keyin `0 or 5 = 5` (or birinchi truthy yoki oxirgini qaytaradi).
+
+**A8.** `B`. `None` falsy, if blok ishlamaydi. `elif x is None` True.
+
+**A9.** Ha — funktsional bir xil. Birinchisi Pythonic.
+
+**A10.** `if x is None:`. Sabab: `==` boshqa class'lar tomonidan override qilinishi mumkin. `None` singleton — `is` aniq va tez.
+
+**A11.** `if ish_kuni == True:` o'rniga `if ish_kuni:` ishlatish kerak. Bool'ni `True` bilan taqqoslash keraksiz.
+
+</details>
+
+<details>
+<summary>Bo'lim C javoblari</summary>
+
+**A12.** `5, 4, 3, 2, 1`. `start=5, stop=0, step=-1`. Stop kirmaydi.
+
+**A13.** 15 marta. 3 × 5 = 15.
+
+**A14.** `break` — loop'ni tugatadi. `continue` — joriy iteratsiyani tashlab, keyingisiga o'tadi.
+
+**A15.** Loop normal tugasa (`break`siz). Qidiruv "topilmadi" patternida foydali.
+
+**A16.** Element va indeks juftligini qaytaradi, lekin `start=1` — indeks 0 dan emas, 1 dan boshlanadi.
+
+**A17.** `break` bilan aniq shart asosida. `sys.exit()` — extrim hollarda.
+
+</details>
+
+<details>
+<summary>Bo'lim D javoblari</summary>
+
+**A18.** `None`. `x * 2` hisoblandi, lekin `return` yo'q. `return`siz function `None` qaytaradi.
+
+**A19.** Default qiymat (`def f(lst=[])`) function definition vaqtida bir marta yaratiladi, har chaqiruvda emas. Mutable bo'lsa — qiymat saqlanib qoladi. Fix: `def f(lst=None): if lst is None: lst = []`.
+
+**A20.** Ha — bir xil. `f(1, 2)` → `a=1, b=2, c=10`. Ikkinchisida ham `a=1, b=2, c=10`.
+
+**A21.** Eng erta xato shartlarni `return` bilan qaytarish, asosiy mantiqni "tekis" qoldirish (nested if'lar o'rniga). O'qish oson, debug oson.
+
+**A22.** Hammasi har xil:
+- `return None` — `None` qaytaradi
+- `return` — `None` qaytaradi (qisqaroq yozish)
+- `return ()` — bo'sh tuple qaytaradi (`None` emas!)
+
+**A23.** Ha, code smell. Sabab: tashqi state'ni o'zgartiradi → test qiyin, debug qiyin, parallel xavfli. Yaxshi yo'l: argument bilan o'tkazish, return.
+
+</details>
+
+<details>
+<summary>Bo'lim E javoblari</summary>
+
+**A24.** B (~10× tezroq). String immutable — `+=` har safar yangi string yaratadi va eskisini ko'chiradi (O(n²)). `join` bir marta uzunlikni hisoblab joy ajratadi (O(n)).
+
+**A25.** `breakpoint()` interaktiv — variable qiymatlarini o'rganish, hatto ularni o'zgartirish mumkin. Murakkab bug'larda yaxshi. `print` — tez va oddiy, lekin har bug uchun yangi `print` qo'shib chiqib ketish kerak.
+
+**A26.** Python kodni bytecode'ga aylantirilganini ko'rsatadi. 2 ta variant tezligini taqqoslash, kompilyator optimizatsiyasini tushunish uchun.
+
+**A27.** `if not my_list:`. Bo'sh list — falsy.
+
+**A28.** `y = 0` yoki `y = ""` bo'lsa ham "default" ishlatadi (chunki 0 va "" falsy). Faqat `None` aniq farq qilish kerak bo'lsa: `y if y is not None else "default"`.
+
+**A29.** 
+- `pep8` — style standart hujjati (qadimgi linter ham edi, endi `pycodestyle`)
+- `ruff` — formatlash + lint (zamonaviy, juda tez)
+- `black` — formatlash (faqat formatlash)
+- `mypy` — type tekshirish (static type checker)
+
+**A30.** Yomon — "process" tushunarsiz. Yaxshi: `calculate_user_score`, `validate_input`, `transform_data` — aniq nima qilishini ko'rsatuvchi nom.
+
+</details>
+
+---
+
+## 4. Mock Interview — Junior darajada
+
+Bu — sen Python Junior pozitsiyasiga interview'ga borasan deb tasavvur qil. Real savollar:
+
+### Texnik savollar
+
+**Interviewer:** "Python'da `is` va `==` farqi nima?"
+
+<details>
+<summary>Yaxshi javob</summary>
+
+"`==` — qiymatlarni taqqoslaydi (qadr-qiymat tengligi). `is` — identity tekshiradi, ya'ni ikki o'zgaruvchi xotirada bir xil object'ga ishora qilyaptimi yoki yo'qmi.
+
+Misol: `a = [1, 2]; b = [1, 2]; a == b` — True (qiymatlar teng), lekin `a is b` — False (alohida list'lar). 
+
+Praktikada — `is None`, `is True`, `is False` ishlatamiz. Qolgan hamma yerda `==`. Sabab: `None` singleton — yagona object, `is` bilan tekshirish to'g'ri va tez."
+
+</details>
+
+**Interviewer:** "Bu kod nima xato qiladi va qanday tuzatish kerak?"
+
+```python
+def add_user(name, users=[]):
+    users.append(name)
+    return users
+```
+
+<details>
+<summary>Yaxshi javob</summary>
+
+"Bu **mutable default trap**. Default list bir marta yaratiladi, har chaqiruvda bir xil ishlatiladi. Birinchi chaqiruvda `[]`, ikkinchisida — birinchidagi ma'lumotlar qoladi.
+
+Misol: 
+```python
+add_user("Ali")     # ['Ali']
+add_user("Vali")    # ['Ali', 'Vali'] — !!!
+```
+
+Fix:
+```python
+def add_user(name, users=None):
+    if users is None:
+        users = []
+    users.append(name)
+    return users
+```
+
+Default qiymat sifatida `None`, ichkarida tekshirib `[]` yaratish."
+
+</details>
+
+**Interviewer:** "Funksiyani test qilish uchun nima qilasiz?"
+
+<details>
+<summary>Yaxshi javob</summary>
+
+"Hozir `pytest` o'rganmadim (W13 da), lekin asosiy g'oya — har function uchun:
+
+1. **Happy path** — normal input, kutilgan output
+2. **Edge case** — 0, bo'sh string, None
+3. **Error case** — noto'g'ri input
+
+Qo'lda misol:
+```python
+def add(a, b):
+    return a + b
+
+# Manual test
+assert add(2, 3) == 5
+assert add(-1, 1) == 0
+assert add(0, 0) == 0
+```
+
+Production'da `pytest` bilan automated tests yozamiz."
+
+</details>
+
+**Interviewer:** "FizzBuzz yozing — 1 dan 30 gacha."
+
+Yoz va aytib ber:
+
+```python
+def fizzbuzz(n):
+    for i in range(1, n + 1):
+        if i % 15 == 0:
+            print("FizzBuzz")
+        elif i % 3 == 0:
+            print("Fizz")
+        elif i % 5 == 0:
+            print("Buzz")
+        else:
+            print(i)
+
+fizzbuzz(30)
+```
+
+**Diqqat:** `i % 15 == 0` — birinchi tekshir (eng spetsifik). Yoki `i % 3 == 0 and i % 5 == 0` ham mumkin, lekin `i % 15` aniqroq.
+
+### Konseptual savollar
+
+**Interviewer:** "Python'da `function` first-class citizen — bu nimani anglatadi?"
+
+<details>
+<summary>Javob</summary>
+
+Function'lar oddiy o'zgaruvchilar kabi ishlaydi:
+- O'zgaruvchiga tayinlash mumkin: `f = print`
+- Argument sifatida o'tkazish mumkin: `apply(f, x)`
+- Function'dan qaytarish mumkin: `return inner_function`
+- Data structure'ga joylash mumkin: `[print, len, str]`
+
+Bu **higher-order function**'larni mumkin qiladi (W7 da chuqurroq).
+
+</details>
+
+**Interviewer:** "Python dynamically typed — bu yaxshi mi, yomon mi?"
+
+<details>
+<summary>Javob</summary>
+
+Trade-off:
+
+**Yaxshi:** Tez yozish, prototip, REPL'da experimenting.
+
+**Yomon:** Runtime'gacha xato chiqmaydi (statik tilli tilda compile vaqtida ko'rinadi).
+
+Yechim: Type hints (Python 3.5+) + `mypy` linter. Static check qo'shadi, lekin runtime'da type tekshirilmaydi. Bu **gradual typing** — istalgan joyda qo'shish mumkin.
+
+Mening loyihamda: W14 dan typing qo'shamiz.
+
+</details>
+
+---
+
+## 5. Coding kata — interview style
+
+15 daqiqa vaqt. Vaqtni o'lchang.
+
+### Task 1 — Easy
+
+Function yozing: `count_vowels(matn)` — matnda **unli harflar** sonini qaytaradi. Unlilar: `a, e, i, o, u` (katta-kichik).
+
+```python
+count_vowels("Hello")        # 2
+count_vowels("Python")       # 1
+count_vowels("AeIoU")        # 5
+count_vowels("")             # 0
+```
+
+### Task 2 — Medium
+
+Function yozing: `is_palindrome(matn)` — palindrom (orqaga o'qiganda ham bir xil) tekshiradi. Katta-kichik harf farqlamasin, bo'sh joy va punktuatsiyani ignor qil.
+
+```python
+is_palindrome("Anna")           # True
+is_palindrome("Anna nA")        # True
+is_palindrome("A man a plan")   # False ("A man a plan" → "Amanaplan" — palindrom emas)
+is_palindrome("racecar")        # True
+is_palindrome("hello")          # False
+```
+
+**Hint:** `matn.lower()` — kichik harfga. `harf.isalnum()` — alphanumeric tekshirish.
+
+### Task 3 — Hard
+
+Function yozing: `is_prime(n)` va `next_prime(n)` — `next_prime` chaqirilganda `n`'dan keyingi tub sonni qaytaradi.
+
+```python
+is_prime(7)        # True
+is_prime(10)       # False
+next_prime(10)     # 11
+next_prime(11)     # 13
+next_prime(20)     # 23
+```
+
+**Hint:** Day 3 da tub son tekshirgan edik. Optimizatsiya: `range(2, int(n**0.5) + 1)`.
+
+### Javoblar
+
+<details>
+<summary>Task 1 — count_vowels</summary>
+
+```python
+def count_vowels(matn):
+    """Matndagi unli harflar sonini qaytaradi."""
+    unlilar = "aeiouAEIOU"
+    sanagich = 0
+    for harf in matn:
+        if harf in unlilar:
+            sanagich += 1
+    return sanagich
+```
+
+Pythonic versiya (W3 da):
+```python
+def count_vowels(matn):
+    return sum(1 for h in matn if h in "aeiouAEIOU")
+```
+
+</details>
+
+<details>
+<summary>Task 2 — is_palindrome</summary>
+
+```python
+def is_palindrome(matn):
+    """Palindrom tekshiradi (bo'sh joy va katta-kichikni ignor qiladi)."""
+    # Tozalash
+    tozalangan = ""
+    for harf in matn.lower():
+        if harf.isalnum():
+            tozalangan += harf
+    
+    # Solishtirish
+    return tozalangan == tozalangan[::-1]
+```
+
+`[::-1]` — string'ni teskari qiladi (slicing — W2 da o'rganamiz, hozir bilib qo'y).
+
+</details>
+
+<details>
+<summary>Task 3 — is_prime + next_prime</summary>
+
+```python
+def is_prime(n):
+    """n tub son mi?"""
+    if n < 2:
+        return False
+    if n == 2:
+        return True
+    if n % 2 == 0:
+        return False
+    
+    # 3 dan √n gacha toq sonlarda tekshir
+    i = 3
+    while i * i <= n:
+        if n % i == 0:
+            return False
+        i += 2
+    return True
+
+
+def next_prime(n):
+    """n dan keyingi tub son."""
+    keyingi = n + 1
+    while not is_prime(keyingi):
+        keyingi += 1
+    return keyingi
+```
+
+</details>
+
+---
+
+## 6. Principal lens — har mavzu bo'yicha
+
+Har Day mavzusi uchun "Principal nima deydi?":
+
+### Day 1 — Type'lar
+> "Type'lar — kontraktning bir qismi. Function'ing `int` qaytarayotganini bilish — qo'ng'iroq qiluvchi uchun shartnoma. Python'da `mypy` bilan bu kontraktni formal qil. Eski codebase'da har function'ga `-> Type` qo'shish — 6 oylik investment, lekin keyin har refactor 10× xavfsiz."
+
+### Day 2 — Condition'lar
+> "Karmoq if'lar (4+ daraja) — uzun-uzun cognitive complexity. Strategy pattern, polymorphism (OOP W9), yoki state machine bilan refactor qil. Tarmoqlanish kam — bug kam."
+
+### Day 3 — Loop'lar
+> "Python'da loop sekin. C/Rust'ga taqqoslaganda 50-100×. Production'da hot path'da numpy/Cython yoki vectorization (W36+). 95% kod uchun bu masala emas — premature optimization xavfli."
+
+### Day 4 — Function'lar
+> "Pure function — testlash uchun oltin. Side effect bo'lsa — qaerda ekanini aniq belgilang (boundary). 'Functional core, imperative shell' patterni — kichik puri o'zak (testable) + tashqi shell I/O bilan. Bu loyiha arxitekturasi."
+
+### Day 5 — Pythonic
+> "PEP 8 — guideline, ahd emas. `B902` (closure) ba'zan istisno qilingan; `E501` (qator uzunligi) 100/120 tanlash team konvensiyasi. Standart bo'lishi muhim, Bibliya emas. Yangi developer'lar uchun "qoidaning sababi" — yodlatmoq, gugurtlamoq emas."
+
+---
+
+## 7. Hafta refleksiyasi
+
+Daftaringga (yoki `notes/week-01-review.md`):
+
+### A. O'rganganlar
+
+1. ____ (eng yaxshi narsa)
+2. ____
+3. ____
+
+### B. Qiyinchiliklar
+
+1. ____ (eng qiyin)
+2. ____
+3. ____
+
+### C. "Aha!" momentlari
+
+1. ____ (yangi tushuncha qachon "tushindim" bo'ldi)
+
+### D. Mintaqalar bo'yicha o'z-o'zini baholash
+
+| Mavzu | 1-10 ball | Izoh |
+|-------|-----------|------|
+| Type'lar | __ | |
+| Variable | __ | |
+| Condition | __ | |
+| Loop'lar | __ | |
+| Function | __ | |
+| PEP 8 | __ | |
+| Pythonic stil | __ | |
+| Debug | __ | |
+
+### E. Ko'rgan kuchsiz tomonlar
+
+Hafta davomida nimada qiynalding? Bularni keyingi haftalarda yana qaytarib o'rganish kerak.
+
+### F. Time tracking
+
+Kuniga 3 soat reja edi. Aslida:
+- Day 1: ___ soat
+- Day 2: ___ soat
+- Day 3: ___ soat
+- Day 4: ___ soat
+- Day 5: ___ soat
+- Day 6: ___ soat
+- Day 7: ___ soat (bu kun)
+
+Jami: ___ soat. Rejaga mos kelyaptimi?
+
+---
+
+## 8. Week 2 ga tayyorgarlik
+
+Keyingi hafta — **String'lar va string methodlari**. Bu mavzu Python'da juda boy:
+
+- `len()`, `upper()`, `lower()`, `strip()`
+- `split()`, `join()`, `replace()`
+- Slicing (`s[1:5]`)
+- `format()`, f-string chuqur
+- `in` operator
+- `startswith`/`endswith`
+- Regular expressions (kirish)
+- String immutability (chuqurroq)
+
+**Tayyorgarlik:** Bugun yo Day 6 da yozgan Money Manager dasturingda string ishlatdingmi? Qaerlarda? `f-string`, `input()`, `.strip()` — bularni Week 2 da chuqur ko'ramiz.
+
+---
+
+## 9. Sertifikat — Week 1 yakuni
+
+Quyidagilarni qila olsang — Week 1 yakunlandi:
+
+- [ ] Day 1-6 ning hammasi yakunlandi
+- [ ] Money Manager CLI ishlaydi va GitHub'da
+- [ ] To'liq quiz 20+ ball
+- [ ] Mock interview savollariga javob bera olaman
+- [ ] 3 ta interview kata'ni 30 daqiqada bajarganman
+- [ ] Hafta refleksiyasi yozildi
+- [ ] Keyingi hafta uchun motivatsiyam bor
+
+**Agar 5+ "ha" — Week 1 mukammal yakunlandi!** Week 2 ga o'tishga tayyorsiz.
+
+**Agar 3-4 "ha" — Week 2 ga o'tib bo'ladi, lekin kuchsiz mavzuni esda tutib bor.**
+
+**Agar 2 va undan kam — Week 1 ni qisman qaytaring.** Hech qanday uyat yo'q — sifat birinchi.
+
+---
+
+## 10. Commit va backup
+
+```bash
+git add week-01/
+git commit -m "feat(w1): Week 1 complete — types, conditions, loops, functions"
+git push
+
+# Tag yarat — milestone sifatida
+git tag -a v0.1-week-1 -m "Week 1 complete"
+git push --tags
+```
+
+---
+
+## 11. Keyingi hafta — qanday so'rash?
+
+Claude'ga shu xabarni yozing:
+
+> "Week 2 ga o'tdim. Keyingi 7 kunni alohida fayllar qilib chiqaring — string'lar va string methodlari, Day 1-7 strukturasi avvalgi haftadagi kabi."
+
+Yoki:
+
+> "Week 1 ni yakunladim. Lekin function topic'da kuchsiz qoldim. Keyingi haftada string'larga o'tishdan oldin Day 4'ni qayta beraylik chuqurroq."
+
+(Reja moslashuvchan — sifat birinchi.)
+
+---
+
+## 12. Final word
+
+Week 1 — **bazaviy poydevor**. Bu mustahkam bo'lmasa, keyingi hafta yiqiladi. Hozir vaqt sarflagan har soat — kelajakda 10 soat tejaydi.
+
+**Senga rahmat:** to'g'ri savollar berding, qayta-qayta aniqlash so'rading. Bu Senior tafakkur. Engineering — "to'g'ri savol berish" — kod yozishdan muhimroq.
+
+Week 2 — String'lar. Tayyor bo'lganda yoz!

@@ -1,0 +1,692 @@
+---
+phase: foundations
+phaseOrder: 0
+week: 1
+day: 1
+order: 1
+slug: types-and-variables
+title: "Type'lar va Variable'lar"
+goal: "Python'da ma'lumotlar qanday 'ko'rinishlar'da bo'ladi va ularni qanday saqlaymiz"
+durationMinutes: 180
+topics: [types, variables, conversion]
+prerequisites: []
+tasks:
+  bronze: [B1, B2, B3, B4]
+  silver: [S1, S2]
+  gold: [G1]
+quizCount: 5
+---
+
+# Week 1 · Day 1 — Type'lar va Variable'lar
+
+> **Bugungi maqsad:** Python'da ma'lumotlar qanday "ko'rinishlar"da bo'ladi va ularni qanday saqlaymiz
+> **Vaqt:** 3 soat (1 soat nazariya + 2 soat amaliyot)
+> **Talab qilinadi:** Python 3.13 o'rnatilgan, terminal ochiq
+
+---
+
+## 1. Bugun nima o'rganamiz
+
+Bugungi kun oxirida sen quyidagilarni bila olasan:
+
+1. Python'da **type** nima va u nima uchun muhim
+2. 6 ta asosiy type: `int`, `float`, `str`, `bool`, `None`, va kichik kirish `complex`
+3. Variable yaratish, qayta tayinlash, nomlash qoidalari
+4. Type'larni bir-biriga aylantirish (type conversion)
+5. `type()` va `isinstance()` funksiyalari bilan ma'lumot turini tekshirish
+6. Python'ning "dynamic typing" tushunchasi — bu nima va nima uchun ehtiyot bo'lish kerak
+
+---
+
+## 2. Nazariya — Type nima?
+
+### 2.1. Type — bu ma'lumotning "ko'rinishi"
+
+Tasavvur qil: sen do'konga borasan. Do'konda turli xil narsalar bor:
+- **Pul** — sanab bo'ladigan, qo'shib bo'ladigan
+- **Ism** — yozilgan, matn
+- **Toza/iflos belgisi** — ha yoki yo'q (ikki holat)
+
+Python ham huddi shunday — har bir ma'lumot **qaysi turga** mansubligini biladi. Pulni matn bilan qo'shib bo'lmaganidek, Python ham `5 + "salom"` ga ruxsat bermaydi.
+
+```
+┌─────────────────────────────────────┐
+│  Ma'lumot          │  Python Type    │
+├────────────────────┼─────────────────┤
+│  42                │  int            │
+│  3.14              │  float          │
+│  "Sanjar"          │  str            │
+│  True / False      │  bool           │
+│  hech narsa        │  NoneType       │
+└────────────────────┴─────────────────┘
+```
+
+### 2.2. 6 ta asosiy type
+
+#### `int` — butun son
+
+Manfiy, musbat, nol — kasrsiz sonlar.
+
+```python
+yosh = 28
+sovuq = -5
+nol = 0
+katta = 1_000_000   # _ raqamlarni ajratish uchun, qiymatga ta'sir qilmaydi
+```
+
+**Muhim:** Python'da `int` ning **kattalik chegarasi yo'q**. JavaScript'da `Number.MAX_SAFE_INTEGER` (2^53) bor — Python'da yo'q. `2 ** 1000` ham xotira yetsa ishlaydi.
+
+```python
+katta_son = 2 ** 1000
+print(katta_son)
+# 10715086071862673209484250490600018105614048117055336074437503...
+# 302 ta raqam!
+```
+
+#### `float` — kasrli son
+
+Nuqtaga ega sonlar — 64-bit IEEE 754 standart bo'yicha.
+
+```python
+narx = 19.99
+pi = 3.14159
+katta_kasr = 1.5e10    # 1.5 × 10^10 = 15_000_000_000.0
+kichik_kasr = 2.5e-3   # 2.5 × 10^-3 = 0.0025
+```
+
+**Ehtiyot bo'l — float aniq emas:**
+
+```python
+>>> 0.1 + 0.2
+0.30000000000000004      # 0.3 emas!
+```
+
+Bu bug emas — bu kompyuter ikkilik sistemada (binary) kasrlarni saqlay olmasligi natijasi. Pul hisoblash uchun `float` ishlatma — `Decimal` ishlat (W12 da o'rganamiz).
+
+#### `str` — string (matn)
+
+Belgilar ketma-ketligi. Tirnoq bilan o'raladi.
+
+```python
+ism = "Sanjar"
+familiya = 'Juraev'           # ' yoki " — farqi yo'q
+gap = "U dedi: 'Salom'"        # ichida ' bo'lsa, " ishlat
+boshqa = 'U dedi: "Salom"'     # ichida " bo'lsa, ' ishlat
+
+# Ko'p qatorli string
+xat = """
+Hurmatli Sanjar,
+Salom sizga.
+"""
+```
+
+**f-string** — Python'ning eng kuchli sintaksislaridan biri. String ichiga o'zgaruvchi qo'yish:
+
+```python
+ism = "Sanjar"
+yosh = 28
+print(f"Mening ismim {ism}, yoshim {yosh}")
+# Mening ismim Sanjar, yoshim 28
+
+# Hisob-kitob ham mumkin
+narx = 100
+soliq = 0.12
+print(f"Soliq bilan jami: {narx * (1 + soliq):.2f}")
+# Soliq bilan jami: 112.00
+```
+
+#### `bool` — boolean (ha/yo'q)
+
+Faqat 2 ta qiymat: `True` yoki `False`. **Bosh harf bilan** — Python case-sensitive (katta-kichik harf farqlaydi).
+
+```python
+ochiq = True
+yopiq = False
+
+# Taqqoslash natijasi har doim bool
+print(5 > 3)        # True
+print(10 == 11)     # False
+```
+
+**Sirli fakt:** `bool` aslida `int` ning bola classi.
+
+```python
+print(True + True)   # 2 — chunki True == 1
+print(False * 100)   # 0 — chunki False == 0
+print(True == 1)     # True
+```
+
+Bu odatda yomon stil — boolean'ni arifmetikada ishlatmang.
+
+#### `None` — "hech narsa"
+
+JavaScript'da `null` va `undefined` bor. Python'da faqat **bitta** — `None`.
+
+```python
+javob = None      # hozircha javob yo'q
+ish_tugadi = None
+
+print(javob)      # None
+print(type(javob))  # <class 'NoneType'>
+```
+
+**Qachon ishlatamiz:**
+- Function natija qaytarmasa
+- O'zgaruvchini hali aniqlamagan bo'lsak
+- "Hech qiymat" ma'nosini berish kerak bo'lsa
+
+**Muhim:** `None` ni tekshirishda **`is None`** ishlat, `== None` emas:
+
+```python
+# Yaxshi
+if javob is None:
+    print("Javob yo'q")
+
+# Yomon (ishlaydi, lekin Pythonic emas)
+if javob == None:
+    print("Javob yo'q")
+```
+
+#### `complex` — kompleks son (kirish)
+
+Matematik kompleks sonlar (`a + bi`). Sen kunlik ishda kam ko'rasan, lekin Python'da bor.
+
+```python
+z = 3 + 4j      # j — kompleks birlik
+print(z.real)   # 3.0
+print(z.imag)   # 4.0
+```
+
+Bilib qo'y, lekin haqida ko'p o'ylama. ML/scientific computing'da kerak bo'ladi.
+
+---
+
+### 2.3. Variable — qiymatga nom berish
+
+Variable — ma'lumotga "yorliq" yopishtirish.
+
+```python
+ism = "Sanjar"
+yosh = 28
+balandlik = 1.78
+```
+
+**Vizual model:**
+
+```
+   Xotira (RAM):
+   ┌─────────────────────────┐
+   │  Manzil 0x1000: "Sanjar"│ ◄────── ism
+   │  Manzil 0x2000: 28       │ ◄────── yosh
+   │  Manzil 0x3000: 1.78     │ ◄────── balandlik
+   └─────────────────────────┘
+```
+
+`ism` o'zgaruvchisi xotiradagi `"Sanjar"` qiymatining manziliga ishora qiladi.
+
+### 2.4. Variable nomlash qoidalari
+
+**Majburiy qoidalar (Python aytmasa, kod ishlamaydi):**
+- ✅ Harf va raqamlardan iborat: `narx_1`, `user_name`
+- ✅ Pastki chiziq `_` bilan boshlanishi mumkin: `_private`, `__dunder__`
+- ❌ Raqam bilan boshlanmaydi: `1user` — XATO
+- ❌ Bo'sh joy bo'lmaydi: `user name` — XATO
+- ❌ Maxsus belgilar bo'lmaydi: `user-name`, `user@name` — XATO
+- ❌ Python'ning rezerv so'zlari bo'lmaydi: `if`, `for`, `class`, `True`...
+
+**Python uslubi (PEP 8):**
+- ✅ `snake_case` — kichik harf va pastki chiziq: `user_name`, `total_price`
+- ❌ `camelCase` — Python emas, JS uslubi (lekin ishlaydi)
+- ❌ `PascalCase` — bu **class** nomlar uchun: `User`, `Product`
+- ✅ `CONSTANT_CASE` — o'zgarmaydigan qiymat uchun: `MAX_USERS = 100`
+
+### 2.5. Variable qayta tayinlash
+
+Python'da variable'ning type'i o'zgarishi mumkin:
+
+```python
+x = 5           # x — int
+print(type(x))  # <class 'int'>
+
+x = "salom"     # endi x — str
+print(type(x))  # <class 'str'>
+
+x = [1, 2, 3]   # endi x — list (W3 da)
+print(type(x))  # <class 'list'>
+```
+
+Bu **dynamic typing** deyiladi. Statik tilli (Java, C++) bunday qila olmaydi. Python `x` ning hozir qaysi type'da ekanini **runtime'da** biladi.
+
+**Bu kuchli, lekin xavfli:**
+
+```python
+narx = 100        # int — pul miqdori
+# ...kod davom etadi...
+narx = "yuz"      # accidentally string
+jami = narx * 2   # "yuzyuz" — hech qanday xato chiqmaydi!
+```
+
+JS huddi shunday ishlaydi. Phase 1 da **type hints** bilan bu muammoni hal qilamiz.
+
+### 2.6. Type conversion (type cast)
+
+Bir type'dan boshqasiga aylantirish:
+
+```python
+# str → int
+yosh_str = "28"
+yosh_int = int(yosh_str)
+print(yosh_int + 1)   # 29
+
+# int → str
+son = 42
+matn = str(son)
+print("Javob: " + matn)   # Javob: 42
+
+# str → float
+narx_str = "19.99"
+narx_float = float(narx_str)
+
+# int → float
+butun = 5
+kasr = float(butun)   # 5.0
+
+# float → int (qisqartiradi, yaxlitlamayadi!)
+pi = 3.99
+butun = int(pi)       # 3, NOT 4
+
+# har qanday → bool
+print(bool(0))        # False
+print(bool(1))        # True
+print(bool(""))       # False — bo'sh string
+print(bool("salom"))  # True
+print(bool(None))     # False
+```
+
+**Xato ehtimoli:**
+
+```python
+int("salom")          # ValueError: invalid literal for int()
+int("3.14")           # ValueError: ham xato! float bo'lsa avval float() ga
+int(float("3.14"))    # 3 — ishladi
+```
+
+### 2.7. `type()` va `isinstance()`
+
+`type()` — qiymatning type'ini qaytaradi:
+
+```python
+print(type(42))           # <class 'int'>
+print(type(3.14))         # <class 'float'>
+print(type("salom"))      # <class 'str'>
+print(type(True))         # <class 'bool'>
+print(type(None))         # <class 'NoneType'>
+```
+
+`isinstance()` — type tekshirish (Pythonic usul):
+
+```python
+yosh = 28
+if isinstance(yosh, int):
+    print("Yosh — son")
+
+# Bir necha type'ni birga tekshirish
+narx = 19.99
+if isinstance(narx, (int, float)):
+    print("Narx — son (butun yoki kasr)")
+```
+
+**Qachon `type()` qachon `isinstance()`?**
+- `type()` — debugging, exploratory (REPL'da o'ynaganda)
+- `isinstance()` — production kodda har doim. Sabab: inheritance'ni hisobga oladi (W10 da).
+
+---
+
+## 3. Visual: Memory model
+
+Python o'zgaruvchini xotirada qanday saqlaydi?
+
+```
+    Kod:                    Xotira:
+    
+    x = 5            ┌──────────────────────┐
+                     │  Object: int(5)       │
+                     │  Manzil: 0x7f8b1000   │ ◄──┐
+                     │  ob_refcnt: 1         │    │
+                     └──────────────────────┘    │
+                                                 │
+    Variable jadval:                             │
+    ┌──────┬──────────────┐                      │
+    │ Nom  │ Manzil       │                      │
+    ├──────┼──────────────┤                      │
+    │  x   │ 0x7f8b1000   │ ───────────────────►─┘
+    └──────┴──────────────┘
+```
+
+`x` aslida 5 sonini **o'z ichida** saqlamaydi — u xotiradagi `int(5)` object'iga **ishora** qiladi. Bu fakt W2 va keyingilarida muhim bo'ladi (mutable vs immutable).
+
+---
+
+## 4. Code-along (30 daqiqa)
+
+Terminal'da `uv run python` ishga tushir va birga yozamiz:
+
+```python
+# 1. Type'larni ko'rib chiqamiz
+>>> type(42)
+<class 'int'>
+
+>>> type(3.14)
+<class 'float'>
+
+>>> type("salom")
+<class 'str'>
+
+# 2. Variable yaratish
+>>> ism = "Sanjar"
+>>> yosh = 28
+>>> ish_haqi = 1500.50
+
+# 3. f-string bilan chiqarish
+>>> print(f"Ismim: {ism}, yoshim: {yosh}, oylik: {ish_haqi}")
+Ismim: Sanjar, yoshim: 28, oylik: 1500.5
+
+# 4. Type conversion
+>>> input_str = "100"
+>>> input_int = int(input_str)
+>>> input_int + 50
+150
+
+# 5. Xatolar
+>>> int("salom")
+ValueError: invalid literal for int() with base 10: 'salom'
+
+# 6. None bilan tanishish
+>>> javob = None
+>>> javob is None
+True
+>>> javob == None    # ishlaydi, lekin yomon stil
+True
+
+# 7. Dynamic typing
+>>> x = 5
+>>> type(x)
+<class 'int'>
+>>> x = "endi men matn"
+>>> type(x)
+<class 'str'>
+```
+
+---
+
+## 5. Amaliyot tasklar (1.5 soat)
+
+### 🥉 Bronze — Majburiy (1 soat)
+
+**B1.** Quyidagilarni tayinla va `print()` bilan chiqar:
+- Ismingni `ism` variable'iga
+- Yoshingni `yosh` variable'iga
+- Balandligingni `balandlik` variable'iga (masalan 1.78)
+- Ishlayotganlik holatini `ishlayman` variable'iga (`True` yoki `False`)
+
+Chiqishi shunday bo'lsin (f-string ishlat):
+```
+Ism: Sanjar
+Yosh: 28
+Balandlik: 1.78 m
+Ishlayapti: True
+```
+
+**B2.** Quyidagi xatolarni topib to'g'irla:
+```python
+1user = "Sanjar"           # xato 1
+user name = "Sanjar"       # xato 2
+class = "Backend"          # xato 3
+print(user-name)           # xato 4
+yosh = "28"
+keyingi_yil = yosh + 1     # xato 5 (runtime)
+```
+
+**B3.** `type()` ishlatib quyidagilarning type'ini topib chiqar:
+```python
+a = 42
+b = 42.0
+c = "42"
+d = True
+e = None
+f = 4 + 2j
+```
+
+Tahmin qil, keyin `type()` bilan tekshir. Tahmining mos kelmasa — sabab o'ylab top.
+
+**B4. Type conversion mashqi.** Quyidagi konvertatsiyalarni yoz:
+- "25" string'ni int'ga aylantir va 1 qo'sh
+- 3.99 float'ni int'ga aylantir, natija nima?
+- 0 int'ni bool'ga aylantir
+- "" (bo'sh string)'ni bool'ga aylantir
+- 100 int'ni str'ga aylantir va "salom " bilan birlashtir
+
+### 🥈 Silver — Tavsiya (30 daqiqa)
+
+**S1.** Kichik kalkulyator yoz:
+```python
+# Sen yozasan: 2 ta sonni o'zgaruvchiga qo'y va 4 ta amalni bajar
+a = 15
+b = 4
+
+# Quyidagilarni hisobla va chiroyli f-string bilan chiqar:
+# - Qo'shish
+# - Ayirish
+# - Ko'paytirish
+# - Bo'lish (haqiqiy, kasr bilan)
+# - Bo'lish (butun, kasrsiz — // operator)
+# - Qoldiq (% operator)
+# - Daraja (** operator)
+```
+
+Chiqish namuna:
+```
+15 + 4 = 19
+15 - 4 = 11
+15 * 4 = 60
+15 / 4 = 3.75
+15 // 4 = 3
+15 % 4 = 3
+15 ** 4 = 50625
+```
+
+**S2.** "Foydalanuvchi ma'lumotlari" dasturi. `input()` orqali foydalanuvchidan so'ra:
+- Ismi (str)
+- Yoshi (int — `int(input())`)
+- Bo'yi (float)
+
+Keyin shunday chiqar:
+```
+=== Foydalanuvchi profili ===
+Ism: Sanjar
+Yosh: 28 yil
+Bo'y: 1.78 m
+10 yildan keyin: 38 yoshda
+```
+
+**Xato bo'lsa nima qilamiz?** Bugun hali `try/except` o'rganmadik (W8). Hozir — agar foydalanuvchi noto'g'ri kirsa, dastur "crash" bo'ladi. Yaxshi.
+
+### 🥇 Gold — Mustahkam (30 daqiqa)
+
+**G1.** **Mini-loyiha: BMI kalkulyator.**
+
+BMI (Body Mass Index) — `og'irlik / bo'y²` formula bilan hisoblanadi (bo'y metrda).
+
+Foydalanuvchidan og'irlik (kg) va bo'y (sm) so'ra. Konversiya qil (sm → m). BMI hisobla. Chiqar:
+
+```
+=== BMI Kalkulyator ===
+Og'irligingiz (kg): 75
+Bo'yingiz (sm): 178
+
+Bo'y (m): 1.78
+BMI: 23.67
+```
+
+**Bonus:** BMI qiymatini quyidagi formatda chiqar:
+- `< 18.5` — "Yetishmovchilik"
+- `18.5 - 24.9` — "Normal"
+- `25.0 - 29.9` — "Ortiqcha vazn"
+- `>= 30.0` — "Semizlik"
+
+Lekin **bugun if/else hali yo'q (Day 2)!** Shu sababli **shartsiz** ishla — faqat BMI qiymatini chiqar. Ertaga (Day 2) bu loyihaga `if/else` qo'shamiz.
+
+---
+
+## 6. "Bugun nima o'rgandim" — refleksiya (15 daqiqa)
+
+Daftaringga (yoki `notes/day-01.md` faylga) yoz:
+
+1. **Bugun 3 ta yangi narsa:**
+   - ...
+   - ...
+   - ...
+
+2. **Eng qiyni:**
+   - ...
+
+3. **Bir savol qoldi:**
+   - ...
+
+4. **Ertaga davom etishga tayyorman:** Ha / Yo'q
+
+---
+
+## 7. Tez quiz (10 daqiqa)
+
+Daftaringda yoz, keyin javoblarni och va tekshir.
+
+**Q1.** `5` va `5.0` ning type'i nima? Farqi nima?
+
+**Q2.** `int("3.14")` ishlaydi mi? Sabab?
+
+**Q3.** Quyidagi variable nomlari to'g'ri mi?
+- `user_name`
+- `userName`
+- `2user`
+- `user-name`
+- `_secret`
+- `True`
+- `Total_Price`
+
+**Q4.** `bool(0)`, `bool("")`, `bool(" ")`, `bool(None)` natijalari?
+
+**Q5.** `None` ni qanday tekshirish kerak — `==` yoki `is`? Nima uchun?
+
+<details>
+<summary>Javoblar</summary>
+
+**A1.** `5` — `int`, `5.0` — `float`. Farqi: `int` — butun son, `float` — kasr (nuqta bilan). `5 == 5.0` — `True`, lekin `type(5) == type(5.0)` — `False`. Xotirada ham boshqacha saqlanadi.
+
+**A2.** Yo'q, **`ValueError`** chiqaradi. `int()` faqat butun sonni qabul qiladi (string ko'rinishida ham). Avval `float("3.14")` qil, keyin `int(...)` ga ber: `int(float("3.14"))` → `3`.
+
+**A3.**
+- `user_name` — ✅ to'g'ri (Pythonic snake_case)
+- `userName` — ✅ ishlaydi, lekin Pythonic emas (camelCase — JS uslubi)
+- `2user` — ❌ raqam bilan boshlanmaydi
+- `user-name` — ❌ `-` belgisi mumkin emas
+- `_secret` — ✅ to'g'ri (Python'da pastki chiziq bilan boshlanish "private" anglatadi)
+- `True` — ❌ rezerv so'z
+- `Total_Price` — ✅ ishlaydi, lekin Pythonic emas (snake_case bo'lishi kerak)
+
+**A4.** Hammasi `False`. Python'da quyidagilar **falsy** (False'ga teng): `0`, `0.0`, `""`, `[]`, `{}`, `()`, `None`. **Ehtiyot bo'l:** `bool(" ")` — bo'sh joy bor string, **`True`**! Chunki bo'sh emas (1 belgi bor).
+
+**A5.** **`is None`** ishlatish kerak. Sabab: `==` operator boshqa class'lar tomonidan override qilinishi mumkin. `None` — yagona object xotirada (singleton), shuning uchun identity check (`is`) eng to'g'ri va tez. PEP 8 talab qiladi.
+
+</details>
+
+---
+
+## 8. Senior darajada bir nazar
+
+Bu bo'lim — kelajak uchun. Hozir to'liq tushunmasang ham, **o'qib qo'y**. Keyin qaytib kelganda "voy, bu shu narsa edi-da" bo'ladi.
+
+### 8.1. Integer interning
+
+Python kichik integer'larni (-5 dan 256 gacha) xotirada **bir marta** saqlaydi va qayta ishlatadi.
+
+```python
+>>> a = 100
+>>> b = 100
+>>> a is b           # True — bir xil object xotirada
+True
+
+>>> a = 1000
+>>> b = 1000
+>>> a is b           # False — boshqa object'lar
+False
+```
+
+Sabab: kichik son'lar tez-tez ishlatiladi, Python performance optimizatsiyasi sifatida cache qiladi. Buni bilish — `is` ni `==` o'rniga ishlatmaslik kerakligini tushuntiradi.
+
+### 8.2. `id()` funksiyasi
+
+Har object'ning xotirada o'z manzili bor:
+
+```python
+>>> x = 42
+>>> id(x)
+140723456789232    # bu sening kompyuteringda boshqacha bo'ladi
+
+>>> y = x
+>>> id(y)
+140723456789232    # bir xil manzil — x va y bir xil object'ga ishora qiladi
+```
+
+### 8.3. Float aniqlik muammosi
+
+Pul hisoblashda `float` **xavfli**:
+
+```python
+>>> 0.1 + 0.2
+0.30000000000000004
+
+>>> 0.1 + 0.2 == 0.3
+False  # XATO!
+```
+
+Sabab: IEEE 754 standartida `0.1` ikkilik kasr sifatida aniq saqlanmaydi. Production'da pul uchun `decimal.Decimal`:
+
+```python
+from decimal import Decimal
+>>> Decimal("0.1") + Decimal("0.2")
+Decimal('0.3')
+```
+
+GlassPro ERP yoki getcv.uz da to'lov hisob-kitobi `Decimal` bilan bo'lishi kerak. Buni W12 da chuqurroq.
+
+---
+
+## 9. Sertifikat — Day 1 yakuni
+
+Quyidagilarni qila olsang — Day 1 ✅:
+
+- [ ] 6 ta type nomini sanab bera olaman (`int`, `float`, `str`, `bool`, `None`, `complex`)
+- [ ] Variable yarataman va qayta tayinlay olaman
+- [ ] Type'larni bir-biriga aylantira olaman (`int()`, `str()`, `float()`, `bool()`)
+- [ ] `type()` va `isinstance()` ishlata olaman
+- [ ] `None` ni `is` bilan tekshiraman, `==` bilan emas
+- [ ] f-string yoza olaman
+- [ ] Bronze tasklar bajarildi
+- [ ] Silver tasklardan kamida 1 tasi bajarildi
+- [ ] BMI kalkulyator (Gold G1) ishlaydi
+
+**Ertaga (Day 2):** Condition'lar — `if`, `elif`, `else`. BMI kalkulyatoriga toifa qo'shamiz.
+
+---
+
+## 10. Kod commit qil
+
+```bash
+cd python-mastery-journey
+git add week-01/day-01/
+git commit -m "feat(w1d1): types, variables, type conversion basics"
+git push
+```
+
+Yaxshi ish. Ertaga ko'rishguncha.

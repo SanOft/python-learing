@@ -1,0 +1,12 @@
+{
+  "phaseOrder": [
+    "foundations",
+    "software-engineering",
+    "dsa",
+    "backend",
+    "devops",
+    "security",
+    "ai-ml",
+    "principal"
+  ]
+}

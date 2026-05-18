@@ -1,0 +1,72 @@
+{
+  "app": {
+    "title": "Python Mastery",
+    "subtitle": "0 dan Senior darajagacha Python o'rganish"
+  },
+  "nav": {
+    "darslar": "Darslar",
+    "dashboard": "Bosh sahifa",
+    "playground": "Playground",
+    "notes": "Eslatmalar",
+    "stats": "Statistika",
+    "settings": "Sozlamalar",
+    "plan": "Master plan",
+    "login": "Kirish",
+    "logout": "Chiqish"
+  },
+  "tabs": {
+    "mavzu": "Mavzu",
+    "amaliyot": "Amaliyot",
+    "quizlar": "Quizlar",
+    "interview": "Interview base",
+    "realLife": "Real life muammolar",
+    "progress": "Progress"
+  },
+  "tier": {
+    "bronze": "Bronze",
+    "silver": "Silver",
+    "gold": "Gold"
+  },
+  "lesson": {
+    "duration": "{minutes} daqiqa",
+    "goal": "Maqsad",
+    "prerequisites": "Talab qilinadi",
+    "noPrerequisites": "Talab yo'q",
+    "showAnswer": "Javobni ko'rsatish",
+    "selfRate": "O'zingizni baholang",
+    "correct": "To'g'ri",
+    "partial": "Qisman",
+    "wrong": "Xato",
+    "markComplete": "Yakunlangan deb belgilash",
+    "completed": "Yakunlangan",
+    "commitInstruction": "Commit qiling",
+    "copy": "Nusxa olish",
+    "copied": "Nusxa olindi"
+  },
+  "reflection": {
+    "title": "Bugun nima o'rgandim",
+    "learned": "Bugun 3 ta yangi narsa",
+    "struggled": "Eng qiyni",
+    "question": "Bir savol qoldi",
+    "readyNext": "Ertaga davom etishga tayyorman",
+    "yes": "Ha",
+    "no": "Yo'q",
+    "saved": "Saqlandi"
+  },
+  "common": {
+    "loading": "Yuklanmoqda...",
+    "error": "Xato",
+    "retry": "Qayta urinish",
+    "empty": "Bo'sh"
+  },
+  "phases": {
+    "foundations": "Foundations",
+    "software-engineering": "Software Engineering",
+    "dsa": "DSA Deep Dive",
+    "backend": "Backend",
+    "devops": "DevOps & Production",
+    "security": "Security",
+    "ai-ml": "AI/ML/LLM",
+    "principal": "Principal Tier"
+  }
+}
